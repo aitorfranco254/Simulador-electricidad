@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Laboratorio de electricidad y electrónica</title>
+<style>
+:root{--bg:#F4F6F8;--panel:#FFFFFF;--tx:#263238;--mu:#607D8B;--bd:#CFD8DC;--ac:#1E6FE0;--mc:#607D8B;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10161C;--panel:#18212A;--tx:#E3EAEF;--mu:#90A4AE;--bd:#2A3742;--ac:#5B9BFF}}
+:root[data-theme="dark"]{--bg:#10161C;--panel:#18212A;--tx:#E3EAEF;--mu:#90A4AE;--bd:#2A3742;--ac:#5B9BFF}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.55 "Segoe UI",system-ui,-apple-system,Roboto,sans-serif}
+[hidden]{display:none!important}
+a{color:inherit;text-decoration:none}
+.app{display:flex;min-height:100vh}
+nav{width:250px;flex:none;position:sticky;top:0;align-self:flex-start;max-height:100vh;overflow:auto;background:var(--panel);border-right:1px solid var(--bd);padding:16px 12px}
+nav h1{font-size:17px;margin:0 6px 14px}
+nav h2{font-size:13px;color:var(--mu);margin:14px 6px 4px;font-weight:600;display:flex;align-items:center;gap:6px}
+nav h2::before,.gh::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+nav a{display:block;padding:6px 10px;border-radius:8px;font-size:14.5px}
+nav a:hover{background:var(--bg)}
+nav a.on{background:var(--bg);box-shadow:inset 3px 0 0 var(--c);font-weight:600}
+main{flex:1;min-width:0;padding:22px;max-width:980px;margin:0 auto}
+.gh{display:flex;align-items:center;gap:8px;font-size:15px;font-weight:600;margin:24px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.card{display:block;background:var(--panel);border:1px solid var(--bd);border-left:5px solid var(--c);border-radius:10px;padding:12px 14px}
+.card:hover{border-color:var(--c)}
+.card b{display:block;margin-bottom:2px}
+.card span{font-size:14px;color:var(--mu)}
+h2.t{font-size:26px;line-height:1.2;margin:.3em 0 .2em}
+.back{display:inline-block;color:var(--mu);font-size:14px}
+.lead{max-width:70ch;color:var(--tx)}
+.cvw{background:var(--panel);border:1px solid var(--bd);border-radius:12px;overflow:hidden;margin:14px 0}
+canvas{display:block;width:100%}
+#ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:12px 18px;margin-bottom:14px}
+#ctl label{display:flex;flex-direction:column;gap:4px;font-size:14px}
+#ctl label.cb{flex-direction:row;align-items:center;gap:8px;padding-top:18px}
+input[type=range]{width:100%;accent-color:var(--mc)}
+select{font:inherit;padding:6px;border-radius:8px;border:1px solid var(--bd);background:var(--panel);color:var(--tx)}
+#out{background:var(--panel);border:1px solid var(--bd);border-left:5px solid var(--mc);border-radius:10px;padding:10px 14px;min-height:3em}
+.tip{margin-top:12px;padding:10px 14px;border-radius:10px;background:var(--bg);border:1px dashed var(--bd);color:var(--mu);font-size:14.5px}
+.pn{display:flex;justify-content:space-between;margin-top:18px;font-size:14px}
+.app.home nav{display:none}#jump{display:none;margin:8px 0}#q{width:100%;max-width:420px;padding:9px 12px;border-radius:10px;border:1px solid var(--bd);background:var(--panel);color:var(--tx);font:inherit;margin:8px 0 4px}.card{transition:transform .12s,box-shadow .12s}.card:hover{transform:translateY(-2px);box-shadow:0 4px 14px rgba(0,0,0,.12)}.cvw{box-shadow:0 1px 3px rgba(0,0,0,.08)}@media (max-width:800px){#jump{display:block;width:100%}}.bar{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bar button{font:inherit;font-size:14px;color:var(--tx);background:var(--panel);border:1px solid var(--bd);border-radius:8px;padding:5px 12px;cursor:pointer}.m{font-style:normal;color:var(--c,#1E6FE0);font-size:.85em}
+:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+@media (max-width:800px){nav{display:none}main{padding:14px}}
+</style></head>
+<body>
+<div class="app home" id="app">
+<nav id="nav"></nav>
+<main>
+<section id="home"></section>
+<section id="sim" hidden>
+<a class="back" href="#">← Todos los simuladores</a>
+<select id="jump" aria-label="Ir a otro simulador"></select>
+<h2 class="t" id="st"></h2>
+<p class="lead" id="sd"></p>
+<div class="bar"><button id="bfav">☆ Favorito</button><button id="brs">↺ Restablecer valores</button><button id="bps">⏸ Pausar</button></div>
+<div class="cvw" id="cvw"></div>
+<div id="ctl"></div>
+<div id="out" aria-live="polite"></div>
+<div class="tip" id="tip"></div>
+<div class="pn"><a id="pv" href="#"></a><a id="nx" href="#"></a></div>
+</section>
+</main>
+</div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var MOD={base:['Fundamentos','#607D8B'],ele:['Electrotecnia','#1E6FE0'],elx:['Electrónica','#14A3A8']};
+var COL=['Negro','Marrón','Rojo','Naranja','Amarillo','Verde','Azul','Violeta','Gris','Blanco'],CH=['#111111','#7B4A2A','#E53935','#FB8C00','#FDD835','#43A047','#1E88E5','#8E24AA','#9E9E9E','#FAFAFA'];
+function F(n){return (+n.toPrecision(3)).toString().replace('.',',')}
+function css(n){return getComputedStyle(document.documentElement).getPropertyValue(n).trim()}
+function L(g,a,b,x,y,c,w){g.strokeStyle=c;g.lineWidth=w||2;g.beginPath();g.moveTo(a,b);g.lineTo(x,y);g.stroke()}
+function T(g,s,x,y,c,z,al){g.fillStyle=c;g.font=(z||13)+'px "Segoe UI",system-ui,sans-serif';g.textAlign=al||'left';g.fillText(s,x,y)}
+function rp(x,y,w,h,s){if(s<w)return[x+s,y];s-=w;if(s<h)return[x+w,y+s];s-=h;if(s<w)return[x+w-s,y+h];s-=w;return[x,y+h-s]}
+function dot(g,p,r,c){g.fillStyle=c;g.beginPath();g.arc(p[0],p[1],r,0,6.2832);g.fill()}
+function box(g,c,x,y,lab,col){g.fillStyle=c.bg;g.fillRect(x-32,y-16,64,32);g.strokeStyle=col;g.lineWidth=3;g.strokeRect(x-32,y-16,64,32);T(g,lab,x,y+5,c.tx,12,'center')}
+var BL='#3B82F6',OR='#F59E0B',GN='#22C55E',RD='#EF4444';
+
+var SIMS=[
+{id:'color',m:'base',t:'Código de colores de resistencias',d:'Elige los colores de las bandas y obtén el valor de la resistencia. Es la forma más rápida de leer una resistencia real en el taller.',r:.42,
+k:[['b1','1.ª banda (1.ª cifra)',COL.slice(1),0],['b2','2.ª banda (2.ª cifra)',COL,0],['mu','3.ª banda (multiplicador)',['Negro ×1','Marrón ×10','Rojo ×100','Naranja ×1 k','Amarillo ×10 k','Verde ×100 k','Azul ×1 M','Dorado ×0,1','Plata ×0,01'],2],['tl','4.ª banda (tolerancia)',['Marrón ±1 %','Rojo ±2 %','Dorado ±5 %','Plata ±10 %'],2]],
+tip:'Truco: la banda de tolerancia (dorada o plata) va siempre a un lado y se lee desde el lado contrario. Comprueba siempre con el multímetro en modo ohmios.',
+f:function(g,W,H,v,t,c){var d1=v.b1+1,d2=v.b2,mi=v.mu,ti=v.tl,mu=[1,10,100,1e3,1e4,1e5,1e6,.1,.01][mi],mc=CH.slice(0,7).concat(['#C9A227','#BDBDBD'])[mi],tol=[1,2,5,10][ti],tc=['#7B4A2A','#E53935','#C9A227','#BDBDBD'][ti],R=(d1*10+d2)*mu;
+function fm(r){return r>=1e6?F(r/1e6)+' MΩ':r>=1e3?F(r/1e3)+' kΩ':F(r)+' Ω'}
+var x=W*.12,w=W*.76,y=H*.3,h=H*.26;L(g,x-30,y+h/2,x+w+30,y+h/2,c.mu,4);
+g.fillStyle='#D9B77E';g.beginPath();if(g.roundRect){g.roundRect(x,y,w,h,18)}else{g.rect(x,y,w,h)}g.fill();
+[[.17,CH[d1]],[.3,CH[d2]],[.43,mc],[.8,tc]].forEach(function(b){g.fillStyle=b[1];g.fillRect(x+w*b[0],y,w*.06,h)});
+T(g,fm(R)+'  ±'+tol+' %',W/2,H*.8,c.tx,Math.min(32,W/14),'center');
+return'Bandas: <b>'+COL[d1]+'</b> ('+d1+') · <b>'+COL[d2]+'</b> ('+d2+') · multiplicador ×'+F(mu)+' → <b>'+fm(R)+'</b> con tolerancia ±'+tol+' %, es decir, entre '+fm(R*(1-tol/100))+' y '+fm(R*(1+tol/100))+'.'}},
+
+{id:'ohm',m:'base',t:'Ley de Ohm',d:'Cambia la tensión y la resistencia y observa cómo reacciona la corriente. Los puntos son cargas que recorren el circuito: cuanta más corriente, más rápido se mueven.',r:.5,
+k:[['V','Tensión V (voltios)',1,24,12,1],['R','Resistencia R (ohmios)',10,1000,100,10]],
+tip:'Piensa: ¿qué le pasa a la corriente si duplicas R sin tocar V? ¿Y si duplicas V? Fíjate en la recta de la derecha: su inclinación es 1/R.',
+f:function(g,W,H,v,t,c,u,dt){var I=v.V/v.R,P=v.V*I,gr=W>520,hw=gr?W*.52:W,x0=40,y0=30,w=hw-90,h=H-60,per=2*(w+h),k,p;
+g.strokeStyle=c.mu;g.lineWidth=3;g.strokeRect(x0,y0,w,h);
+g.fillStyle=c.bg;g.fillRect(x0-14,y0+h/2-18,28,36);L(g,x0-12,y0+h/2-6,x0+12,y0+h/2-6,c.tx,4);L(g,x0-6,y0+h/2+8,x0+6,y0+h/2+8,c.tx,4);T(g,'+',x0+20,y0+h/2-4,c.tx,15);T(g,v.V+' V',x0-12,y0+h/2+34,c.tx,12);
+g.fillStyle=c.bg;g.fillRect(x0+w-16,y0+h/2-30,32,60);g.fillStyle='rgba(245,158,11,'+Math.min(.85,P/30)+')';g.fillRect(x0+w-12,y0+h/2-26,24,52);g.strokeStyle=c.tx;g.lineWidth=2;g.strokeRect(x0+w-12,y0+h/2-26,24,52);T(g,'R',x0+w+20,y0+h/2+5,c.tx,14);
+u.ph=(u.ph||0)+(20+55*Math.log10(1+I*40))*dt;
+for(k=0;k<28;k++){p=rp(x0,y0,w,h,(u.ph+k*per/28)%per);dot(g,p,4,'#38BDF8')}
+if(gr){var gx=hw+30,gw=W-gx-24,gh=h,ym=Math.min(2.4,24/v.R);L(g,gx,y0,gx,y0+gh,c.mu,2);L(g,gx,y0+gh,gx+gw,y0+gh,c.mu,2);
+L(g,gx,y0+gh,gx+gw,y0,BL,2);var px=gx+gw*v.V/24,py=y0+gh-gh*I/ym;g.setLineDash([4,4]);L(g,px,py,px,y0+gh,c.mu,1);L(g,gx,py,px,py,c.mu,1);g.setLineDash([]);dot(g,[px,py],6,OR);
+T(g,'V (voltios)',gx+gw,y0+gh+18,c.mu,12,'right');T(g,'I (amperios)',gx+4,y0+12,c.mu,12);T(g,'0 a 24 V',gx,y0+gh+18,c.mu,12)}
+return'I = V / R = '+v.V+' / '+v.R+' = <b>'+F(I)+' A</b> ('+F(I*1000)+' mA) · Potencia P = V · I = <b>'+F(P)+' W</b>'}},
+
+{id:'serpar',m:'base',t:'Resistencias en serie y en paralelo',d:'Compara cómo se reparten la tensión y la corriente. En serie la corriente es la misma y se reparte la tensión; en paralelo la tensión es la misma y se reparte la corriente.',r:.58,
+k:[['m','Conexión',['En serie','En paralelo'],0],['V','Tensión de la fuente (V)',1,24,12,1],['R1','R1 (Ω)',10,500,100,10],['R2','R2 (Ω)',10,500,220,10]],
+tip:'Quita una resistencia mentalmente: en serie se corta todo el circuito; en paralelo solo deja de pasar corriente por esa rama. Por eso las lámparas de una casa van en paralelo.',
+f:function(g,W,H,v,t,c){var s=v.m==0,R1=v.R1,R2=v.R2,V=v.V,Rq,I,a,b,y=78,x2=W-40,bw=W-80,by=H-58,fa,i;
+if(s){Rq=R1+R2;I=V/Rq;a=I*R1;b=I*R2}else{Rq=R1*R2/(R1+R2);a=V/R1;b=V/R2;I=a+b}
+T(g,'Fuente '+V+' V',40,26,c.tx,13);
+if(s){L(g,40,y,x2,y,c.mu,2);box(g,c,W*.38,y,'R1 '+R1+' Ω',BL);box(g,c,W*.62,y,'R2 '+R2+' Ω',OR)}
+else{L(g,40,y,W*.25,y,c.mu,2);L(g,W*.75,y,x2,y,c.mu,2);[[y-28,BL,'R1 '+R1+' Ω'],[y+28,OR,'R2 '+R2+' Ω']].forEach(function(r){L(g,W*.25,r[0],W*.5-32,r[0],c.mu,2);L(g,W*.5+32,r[0],W*.75,r[0],c.mu,2);box(g,c,W*.5,r[0],r[2],r[1])});L(g,W*.25,y-28,W*.25,y+28,c.mu,2);L(g,W*.75,y-28,W*.75,y+28,c.mu,2)}
+T(g,s?'Reparto de la tensión (V1 + V2 = V)':'Reparto de la corriente (I1 + I2 = I)',40,by-12,c.mu,13);
+fa=a/(a+b);g.fillStyle=BL;g.fillRect(40,by,bw*fa,28);g.fillStyle=OR;g.fillRect(40+bw*fa,by,bw*(1-fa),28);
+T(g,F(a)+(s?' V':' A'),40+bw*fa/2,by+19,'#fff',13,'center');T(g,F(b)+(s?' V':' A'),40+bw*fa+bw*(1-fa)/2,by+19,'#fff',13,'center');
+return s?'Resistencia equivalente R = R1 + R2 = <b>'+F(Rq)+' Ω</b> · Corriente única I = V / R = <b>'+F(I)+' A</b> · V1 = '+F(a)+' V, V2 = '+F(b)+' V':'Resistencia equivalente R = R1·R2 / (R1+R2) = <b>'+F(Rq)+' Ω</b> (siempre menor que la menor) · I1 = '+F(a)+' A, I2 = '+F(b)+' A · I total = <b>'+F(I)+' A</b>'}},
+
+{id:'ca',m:'ele',t:'Corriente alterna: onda, fasor y desfase',d:'La flecha giratoria (fasor) dibuja la onda a su derecha. Desfasa la intensidad respecto a la tensión y mira cómo cambia el factor de potencia. Va a cámara lenta: la red real da 50 vueltas por segundo.',r:.55,
+k:[['Vm','Tensión máxima Vmáx (V)',5,325,325,5],['f','Velocidad (cámara lenta, Hz)',.2,3,.6,.1],['p','Desfase φ de la intensidad (°)',0,90,30,5],['i','Mostrar la intensidad',true]],
+tip:'Con φ = 0° (resistencia pura) tensión e intensidad suben y bajan a la vez. Con φ = 90° (bobina o condensador puros) la potencia útil es cero. Las líneas discontinuas marcan el valor eficaz.',
+f:function(g,W,H,v,t,c,u,dt){var w=6.2832*v.f,ph=v.p*.017453,pr=Math.min(H*.34,W*.14,100),cx=pr+26,cy=H/2,x0=cx+pr+40,x1=W-14,x,y,th,ang;u.a=(u.a||0)+w*dt;
+g.strokeStyle=c.bd;g.lineWidth=1;g.beginPath();g.arc(cx,cy,pr,0,6.2832);g.stroke();L(g,x0,cy,x1,cy,c.bd,1);
+g.setLineDash([5,4]);var e=pr/1.4142;L(g,x0,cy-e,x1,cy-e,c.mu,1);L(g,x0,cy+e,x1,cy+e,c.mu,1);g.setLineDash([]);T(g,'Vef',x1,cy-e-4,c.mu,12,'right');
+[[0,BL,1],[ph,OR,v.i]].forEach(function(q){if(!q[2])return;ang=u.a-q[0];L(g,cx,cy,cx+pr*Math.cos(ang),cy-pr*Math.sin(ang),q[1],3);dot(g,[cx+pr*Math.cos(ang),cy-pr*Math.sin(ang)],5,q[1]);
+g.strokeStyle=q[1];g.lineWidth=2.5;g.beginPath();for(x=x0;x<=x1;x+=3){th=(x-x0)/(x1-x0)*12.566;y=cy-pr*Math.sin(th+u.a-q[0]);x==x0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()});
+T(g,'v',cx+pr+8,cy-6,BL,13);
+return'Valor máximo Vmáx = '+v.Vm+' V → valor eficaz Vef = Vmáx / √2 = <b>'+F(v.Vm/1.4142)+' V</b> · A 50 Hz el periodo es T = 1/f = 20 ms · Factor de potencia cos φ = <b>'+F(Math.cos(ph))+'</b>'+(v.p>0?' (la intensidad va retrasada: carga inductiva)':' (carga resistiva)')}},
+
+{id:'rlc',m:'ele',t:'Reactancia, impedancia y resonancia',d:'La bobina frena más cuanto mayor es la frecuencia; el condensador, al revés. Donde se cruzan sus curvas está la resonancia y la impedancia es mínima.',r:.62,
+k:[['R','Resistencia R (Ω)',1,200,20,1],['Lm','Bobina L (mH)',1,500,100,1],['Cu','Condensador C (µF)',1,200,20,1],['f','Frecuencia f (Hz)',10,2000,300,10]],
+tip:'Mueve la frecuencia hasta la línea de resonancia: el circuito se comporta como una simple resistencia y la corriente es máxima. Así sintonizan las radios.',
+f:function(g,W,H,v,t,c){var L0=v.Lm/1000,C0=v.Cu/1e-6*1e-12*1e6,Cc=v.Cu*1e-6,x0=50,y0=20,pw=W-x0-20,ph=H-y0-44,lo=Math.log10(10),hi=Math.log10(5000),f0=1/(6.2832*Math.sqrt(L0*Cc));
+function lx(f){return x0+(Math.log10(f)-lo)/(hi-lo)*pw}function ly(z){return y0+ph-Math.min(1,Math.max(0,Math.log10(Math.max(z,1))/4))*ph}
+var d,x,f,xl,xc,z;for(d=0;d<=4;d++){L(g,x0,ly(Math.pow(10,d)),x0+pw,ly(Math.pow(10,d)),c.bd,1);T(g,'10'+['⁰','¹','²','³','⁴'][d],x0-6,ly(Math.pow(10,d))+4,c.mu,11,'right')}
+T(g,'Ω',x0-30,y0+8,c.mu,11);[10,100,1000].forEach(function(q){T(g,q+' Hz',lx(q),y0+ph+16,c.mu,11,'center')});
+[[BL,function(f){return 6.2832*f*L0}],[OR,function(f){return 1/(6.2832*f*Cc)}],[GN,function(f){var a=6.2832*f*L0-1/(6.2832*f*Cc);return Math.sqrt(v.R*v.R+a*a)}]].forEach(function(q,i){g.strokeStyle=q[0];g.lineWidth=i==2?4:2;g.beginPath();for(x=0;x<=pw;x+=3){f=Math.pow(10,lo+x/pw*(hi-lo));x?g.lineTo(x0+x,ly(q[1](f))):g.moveTo(x0,ly(q[1](f)))}g.stroke()});
+T(g,'XL (bobina)',x0+8,y0+14,BL,12);T(g,'XC (condensador)',x0+8,y0+30,OR,12);T(g,'Z (total)',x0+8,y0+46,GN,12);
+g.setLineDash([5,4]);if(f0>=10&&f0<=5000)L(g,lx(f0),y0,lx(f0),y0+ph,c.mu,1);g.setLineDash([]);L(g,lx(v.f),y0,lx(v.f),y0+ph,c.tx,2);
+xl=6.2832*v.f*L0;xc=1/(6.2832*v.f*Cc);z=Math.sqrt(v.R*v.R+(xl-xc)*(xl-xc));
+return'XL = '+F(xl)+' Ω · XC = '+F(xc)+' Ω · Z = <b>'+F(z)+' Ω</b> · Con 10 V: I = '+F(10/z)+' A · Resonancia (línea discontinua) f₀ = 1 / (2π√LC) = <b>'+F(f0)+' Hz</b> · '+(Math.abs(xl-xc)<.05*Math.max(xl,xc)?'Estás en resonancia: Z ≈ R.':xl>xc?'Predomina la bobina: circuito inductivo.':'Predomina el condensador: circuito capacitivo.')}},
+
+{id:'fp',m:'ele',t:'Triángulo de potencias y factor de potencia',d:'Las cargas inductivas consumen potencia reactiva que no hace trabajo pero sí carga la línea. Un condensador la compensa y baja la corriente.',r:.6,
+k:[['P','Potencia activa P (kW)',1,20,10,1],['c1','cos φ actual',.5,.95,.7,.01],['c2','cos φ objetivo',.9,1,.95,.01]],
+tip:'Mejorar el cos φ no cambia la potencia útil: reduce la corriente (cables más ligeros, menos pérdidas, factura sin recargo por reactiva).',
+f:function(g,W,H,v,t,c){var P=v.P,c2=Math.max(v.c2,v.c1),Q1=P*Math.tan(Math.acos(v.c1)),Q2=P*Math.tan(Math.acos(c2)),k=Math.min((W-130)/P,(H-80)/Q1),ox=44,oy=H-36,ex=ox+P*k,y1=oy-Q1*k,y2=oy-Q2*k,Qc=Q1-Q2,S1=P/v.c1,S2=P/c2;
+g.fillStyle='rgba(239,68,68,.10)';g.beginPath();g.moveTo(ox,oy);g.lineTo(ex,oy);g.lineTo(ex,y1);g.closePath();g.fill();
+L(g,ox,oy,ex,oy,BL,4);L(g,ex,oy,ex,y1,OR,4);L(g,ox,oy,ex,y1,RD,4);
+g.setLineDash([6,4]);L(g,ox,oy,ex,y2,GN,3);g.setLineDash([]);L(g,ex+10,y1,ex+10,y2,GN,4);
+T(g,'P = '+F(P)+' kW',(ox+ex)/2,oy+22,BL,13,'center');T(g,'Q = '+F(Q1)+' kvar',ex+14,(oy+y1)/2,OR,13);T(g,'S = '+F(S1)+' kVA',ox+(ex-ox)*.3,oy-(oy-y1)*.3-12,RD,13);T(g,'Qc = '+F(Qc)+' kvar',ex+18,(y1+y2)/2+4,GN,13);
+return'Sin corregir: S = '+F(S1)+' kVA, I = '+F(P*1000/(230*v.c1))+' A · Corregido a cos φ = '+F(c2)+': S = '+F(S2)+' kVA, I = '+F(P*1000/(230*c2))+' A (<b>−'+F(100*(1-v.c1/c2))+' % de corriente</b>) · Condensador necesario: Qc = '+F(Qc)+' kvar ≈ <b>'+F(Qc*1e3/(314.16*52900)*1e6)+' µF</b> (monofásico, 230 V, 50 Hz)'}},
+
+{id:'tri',m:'ele',t:'Sistema trifásico',d:'Tres tensiones iguales desfasadas 120°. Activa la tensión entre dos fases y comprueba por qué en una red de 230 V por fase hay 400 V entre fases.',r:.58,
+k:[['f','Velocidad (cámara lenta, Hz)',.2,3,.6,.1],['l','Mostrar la tensión entre L1 y L2',false]],
+tip:'La suma de las tres ondas en cada instante es cero: por eso, con cargas equilibradas, el neutro no lleva corriente. La tensión de línea es √3 ≈ 1,73 veces la de fase.',
+f:function(g,W,H,v,t,c,u,dt){var pr=Math.min(H*.25,W*.13,80),cx=pr+26,cy=H/2,x0=cx+pr+46,x1=W-14,cl=[BL,OR,GN],j,x,th,ang,y;u.a=(u.a||0)+6.2832*v.f*dt;
+g.strokeStyle=c.bd;g.lineWidth=1;g.beginPath();g.arc(cx,cy,pr,0,6.2832);g.stroke();L(g,x0,cy,x1,cy,c.bd,1);
+for(j=0;j<3;j++){ang=u.a-j*2.0944;L(g,cx,cy,cx+pr*Math.cos(ang),cy-pr*Math.sin(ang),cl[j],3);T(g,'L'+(j+1),cx+(pr+14)*Math.cos(ang)-7,cy-(pr+14)*Math.sin(ang)+4,cl[j],12);
+g.strokeStyle=cl[j];g.lineWidth=2;g.beginPath();for(x=x0;x<=x1;x+=3){th=(x-x0)/(x1-x0)*12.566;y=cy-pr*Math.sin(th+u.a-j*2.0944);x==x0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke()}
+if(v.l){g.strokeStyle=c.tx;g.lineWidth=3;g.beginPath();for(x=x0;x<=x1;x+=3){th=(x-x0)/(x1-x0)*12.566;y=cy-pr*(Math.sin(th+u.a)-Math.sin(th+u.a-2.0944));x==x0?g.moveTo(x,y):g.lineTo(x,y)}g.stroke();T(g,'V(L1−L2)',x1,cy-pr*1.73-6,c.tx,12,'right')}
+return'Tensión de fase VF = <b>230 V</b> · Tensión de línea VL = √3 · VF = <b>'+F(230*1.7321)+' V</b> (≈ 400 V) · Desfase entre fases: 120° · En la red real: 50 Hz'}},
+
+{id:'trafo',m:'ele',t:'Transformador',d:'Dos bobinas sobre un mismo núcleo. La relación entre sus espiras fija la relación entre las tensiones; la potencia se conserva, así que la corriente cambia al revés.',r:.62,
+k:[['V1','Tensión del primario V1 (V)',12,400,230,1],['N1','Espiras del primario N1',100,1000,500,50],['N2','Espiras del secundario N2',20,1000,50,10],['Rc','Resistencia de carga (Ω)',1,100,10,1]],
+tip:'Más espiras en el secundario que en el primario = elevador (sube la tensión, baja la corriente). Menos espiras = reductor. Un cargador de móvil es un reductor.',
+f:function(g,W,H,v,t,c,u,dt){var V2=v.V1*v.N2/v.N1,I2=V2/v.Rc,I1=I2*v.N2/v.N1,x=W*.27,y=40,w=W*.46,h=H-86,th=30,n1=Math.min(16,Math.round(v.N1/60)+2),n2=Math.min(16,Math.round(v.N2/60)+2),i,yy,k,p;
+g.fillStyle=c.mu;g.fillRect(x,y,w,h);g.fillStyle=c.bg;g.fillRect(x+th,y+th,w-2*th,h-2*th);
+[[x+th/2,n1,BL],[x+w-th/2,n2,OR]].forEach(function(q){for(i=0;i<q[1];i++){yy=y+h*.18+i*(h*.64/q[1]);L(g,q[0]-th/2-9,yy,q[0]+th/2+9,yy+7,q[2],4)}});
+u.ph=(u.ph||0)+80*dt;var rw=w-th,rh=h-th,per=2*(rw+rh);for(k=0;k<22;k++){p=rp(x+th/2,y+th/2,rw,rh,(u.ph+k*per/22)%per);dot(g,p,3.5,'#38BDF8')}
+T(g,'N1 = '+v.N1,x-10,y+h/2-12,BL,13,'right');T(g,'V1 = '+v.V1+' V',x-10,y+h/2+6,BL,13,'right');T(g,'I1 = '+F(I1)+' A',x-10,y+h/2+24,BL,12,'right');
+T(g,'N2 = '+v.N2,x+w+10,y+h/2-12,OR,13);T(g,'V2 = '+F(V2)+' V',x+w+10,y+h/2+6,OR,13);T(g,'I2 = '+F(I2)+' A',x+w+10,y+h/2+24,OR,12);
+T(g,v.N2>v.N1?'Elevador':v.N2<v.N1?'Reductor':'Relación 1:1',W/2,24,c.tx,14,'center');T(g,'Flujo magnético alterno en el núcleo',W/2,H-14,c.mu,12,'center');
+return'V2 = V1 · N2 / N1 = <b>'+F(V2)+' V</b> · Corriente en la carga I2 = V2 / R = '+F(I2)+' A · Primario: I1 = I2 · N2 / N1 = <b>'+F(I1)+' A</b> · Potencia (ideal): P1 = P2 = <b>'+F(V2*I2)+' W</b>'}},
+
+{id:'gates',m:'elx',t:'Puertas lógicas',d:'Activa las entradas A y B y mira qué sale. La fila de la tabla de verdad que se cumple en cada momento aparece resaltada.',r:.5,
+k:[['G','Puerta',['AND','OR','NOT','NAND','NOR','XOR','XNOR'],0],['a','Entrada A',false],['b','Entrada B',false]],
+tip:'NAND y NOR son «universales»: con una sola de ellas puedes construir cualquier otra puerta. Prueba a comprobar la tabla de NAND con las cuatro combinaciones.',
+f:function(g,W,H,v,t,c){var a=+v.a,b=+v.b,gi=v.G,nm=['AND','OR','NOT','NAND','NOR','XOR','XNOR'],not=gi==2,fn=[function(a,b){return a&b},function(a,b){return a|b},function(a){return 1-a},function(a,b){return 1-(a&b)},function(a,b){return 1-(a|b)},function(a,b){return a^b},function(a,b){return 1-(a^b)}],o=fn[gi](a,b),gx=W*.17,cy=H/2,tx=W>520?W*.6:W-112,r,aa,bb;
+function lamp(x,y,on,l){dot(g,[x,y],13,on?OR:c.bd);T(g,l,x-30,y+5,c.tx,14,'center')}
+var ya=not?cy:cy-28,yb=cy+28;lamp(34,ya,a,'A');L(g,48,ya,gx,ya,a?OR:c.mu,3);if(!not){lamp(34,yb,b,'B');L(g,48,yb,gx,yb,b?OR:c.mu,3)}
+var ox=gateSym(g,gi,gx,cy,84,70,c);T(g,nm[gi],gx+42,cy-48,c.mu,13,'center');ex(g,gi,gx-4,cy+60,c,15);
+L(g,ox,cy,ox+22,cy,o?GN:c.mu,3);dot(g,[ox+40,cy],15,o?GN:c.bd);T(g,'S = '+o,ox+40,cy+34,c.tx,13,'center');
+T(g,not?'A':'A  B',tx,28,c.mu,13);T(g,'S',tx+(not?40:70),28,c.mu,13);
+for(r=0;r<(not?2:4);r++){aa=not?r:r>>1;bb=r&1;var yy=48+r*30,on=aa==a&&(not||bb==b);if(on){g.fillStyle='rgba(245,158,11,.25)';g.fillRect(tx-10,yy-18,not?80:120,26)}
+T(g,not?''+aa:aa+'  '+bb,tx,yy,c.tx,15);T(g,''+fn[gi](aa,bb),tx+(not?40:70),yy,c.tx,15)}
+return'Puerta <b>'+nm[gi]+'</b>: '+['sale 1 solo si A y B valen 1.','sale 1 si A o B (o los dos) valen 1.','invierte la entrada: 0 pasa a 1 y 1 pasa a 0.','es un AND negado: solo sale 0 si A y B valen 1.','es un OR negado: solo sale 1 si A y B valen 0.','sale 1 si A y B son distintas.','sale 1 si A y B son iguales.'][gi]+' Expresión: <b>'+['S = A·B (producto)','S = A+B (suma)','S = Ā (negación)','S = ¬(A·B) (producto negado)','S = ¬(A+B) (suma negada)','S = A⊕B (suma exclusiva)','S = ¬(A⊕B) (suma exclusiva negada)'][gi]+'</b> · Ahora: S = <b>'+o+'</b>'}},
+
+{id:'campos',m:'ele',t:'Campos eléctrico y magnético en 3D',d:'Aquí sí usamos 3D: gira la escena arrastrando. El campo eléctrico sale de una carga; el magnético rodea al cable en círculos, siguiendo la regla de la mano derecha.',r:.62,
+k:[['fld','Campo',['Magnético (cable con corriente)','Eléctrico (carga puntual)'],0],['n','Intensidad (A) o carga (µC)',1,10,5,1],['inv','Invertir sentido de la corriente / signo de la carga',false]],
+tip:'Regla de la mano derecha: el pulgar apunta en el sentido de la corriente y los dedos se curvan como el campo. Si invirtes la corriente, el campo gira al revés.',
+g3:function(T3,cv){var R=new T3.WebGLRenderer({canvas:cv,antialias:true,alpha:true}),S=new T3.Scene(),cam=new T3.PerspectiveCamera(45,1,.1,100),gr=new T3.Group(),Mg=new T3.Group(),El=new T3.Group(),V3=T3.Vector3,dn=0,lx=0,ly=0,k,j;
+R.setPixelRatio(Math.min(window.devicePixelRatio||1,2));cam.position.z=16;S.add(gr,new T3.AmbientLight(0xffffff,.8));var dl=new T3.DirectionalLight(0xffffff,.8);dl.position.set(4,8,10);S.add(dl);gr.add(Mg,El);gr.rotation.set(.4,-.5,0);
+cv.style.touchAction='none';cv.onpointerdown=function(e){dn=1;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)};cv.onpointermove=function(e){if(!dn)return;gr.rotation.y+=(e.clientX-lx)*.01;gr.rotation.x+=(e.clientY-ly)*.01;lx=e.clientX;ly=e.clientY};cv.onpointerup=function(){dn=0};
+function pts(n,grp){var b=new Float32Array(n*3),ge=new T3.BufferGeometry();ge.setAttribute('position',new T3.BufferAttribute(b,3));var p=new T3.Points(ge,new T3.PointsMaterial({color:0xFFD54F,size:.3}));p.frustumCulled=false;grp.add(p);return{p:p,b:b}}
+Mg.add(new T3.Mesh(new T3.CylinderGeometry(.14,.14,11,16),new T3.MeshStandardMaterial({color:0xB87333})));
+var cone=new T3.Mesh(new T3.ConeGeometry(.4,.9,16),new T3.MeshStandardMaterial({color:0xFFD54F,emissive:0xFFD54F,emissiveIntensity:.4}));Mg.add(cone);
+var rg=[];[1.6,2.6,3.6].forEach(function(r){[-3,0,3].forEach(function(h){var a=[];for(k=0;k<64;k++){var q=k/64*6.2832;a.push(new V3(r*Math.sin(q),h,r*Math.cos(q)))}rg.push([r,h]);Mg.add(new T3.LineLoop(new T3.BufferGeometry().setFromPoints(a),new T3.LineBasicMaterial({color:0x42A5F5,transparent:true,opacity:.6})))})});
+var mp=pts(rg.length*5,Mg),core=new T3.Mesh(new T3.SphereGeometry(.8,24,16),new T3.MeshStandardMaterial({color:0xEF5350,emissive:0xEF5350,emissiveIntensity:.4}));El.add(core);
+var N=44,dirs=[],pa=[];for(j=0;j<N;j++){var y=1-2*(j+.5)/N,r2=Math.sqrt(1-y*y),q2=j*2.39996,d=new V3(r2*Math.cos(q2),y,r2*Math.sin(q2));dirs.push(d);pa.push(d.clone().multiplyScalar(.8),d.clone().multiplyScalar(6.5))}
+El.add(new T3.LineSegments(new T3.BufferGeometry().setFromPoints(pa),new T3.LineBasicMaterial({color:0x90A4AE,transparent:true,opacity:.5})));var ep=pts(N*3,El);
+return{R:R,up:function(t,v,W,H){R.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();var m=v.fld==0,dr=v.inv?-1:1,c=0;Mg.visible=m;El.visible=!m;
+if(m){cone.position.y=dr>0?5.95:-5.95;cone.rotation.x=dr>0?0:Math.PI;rg.forEach(function(q){for(var i=0;i<5;i++){var a=i/5*6.2832+dr*t*.5*v.n/q[0];mp.b[c++]=q[0]*Math.sin(a);mp.b[c++]=q[1];mp.b[c++]=q[0]*Math.cos(a)}});mp.p.geometry.attributes.position.needsUpdate=true}
+else{var col=v.inv?0x42A5F5:0xEF5350;core.material.color.setHex(col);core.material.emissive.setHex(col);for(j=0;j<N;j++)for(var i=0;i<3;i++){var u=(t*(.1+v.n*.03)+i/3+j*.137)%1;if(v.inv)u=1-u;var rr=.8+u*5.7;ep.b[c++]=dirs[j].x*rr;ep.b[c++]=dirs[j].y*rr;ep.b[c++]=dirs[j].z*rr}ep.p.geometry.attributes.position.needsUpdate=true}
+R.render(S,cam);
+return m?'A 5 cm del cable: B = μ₀·I / (2π·r) = <b>'+(4*v.n)+' µT</b> · El campo es más intenso cerca del cable (por eso los puntos giran más rápido allí).':'A 1 m de la carga: E = k·Q / r² = <b>'+(9*v.n)+' kN/C</b> · Las líneas '+(v.inv?'entran en la carga negativa.':'salen de la carga positiva.')}}}}
+];
+
+var ST={vals:{},fav:{},seen:{},last:''};try{var rw=localStorage.getItem('lab-v1');if(rw)ST=Object.assign(ST,JSON.parse(rw))}catch(e){}
+function sv(){try{localStorage.setItem('lab-v1',JSON.stringify(ST))}catch(e){}}
+function mark(){SIMS.forEach(function(s){document.querySelectorAll('.m_'+s.id).forEach(function(e){e.textContent=ST.fav[s.id]?' ★':''})})}
+function cont(){var s=SIMS.filter(function(x){return x.id==ST.last})[0],f=SIMS.filter(function(x){return ST.fav[x.id]}),h='';if(s)h+='<a class="card" style="--c:#1E6FE0;margin-top:14px" href="#'+s.id+'"><b>▶ Continuar donde lo dejaste</b><span>'+(ICON[s.id]||'')+' '+s.t+'</span></a>';if(f.length)h+='<div class="gh" style="--c:#F59E0B">★ Favoritos</div><div class="cards">'+f.map(function(x){return'<a class="card" href="#'+x.id+'" style="--c:'+MOD[x.m][1]+'"><b>'+(ICON[x.id]||'')+' '+x.t+'</b><span>'+x.d.split('. ')[0]+'.</span></a>'}).join('')+'</div>';return h}
+var GNM=['AND','OR','NOT','NAND','NOR','XOR','XNOR'],GF=[function(a,b){return a&b},function(a,b){return a|b},function(a){return 1-a},function(a,b){return 1-(a&b)},function(a,b){return 1-(a|b)},function(a,b){return a^b},function(a,b){return 1-(a^b)}];
+function gateSym(g,i,x,y,w,h,c){var neg=i==2||i==3||i==4||i==6,r=h/2,tx=x+w-(neg?12:0);g.fillStyle=c.bg;g.strokeStyle=c.tx;g.lineWidth=3;g.beginPath();
+if(i==0||i==3){g.moveTo(x,y-r);g.lineTo(tx-r,y-r);g.arc(tx-r,y,r,-1.5708,1.5708);g.lineTo(x,y+r);g.closePath()}
+else if(i==2){g.moveTo(x,y-r);g.lineTo(tx,y);g.lineTo(x,y+r);g.closePath()}
+else{g.moveTo(x,y-r);g.quadraticCurveTo(x+(tx-x)*.6,y-r,tx,y);g.quadraticCurveTo(x+(tx-x)*.6,y+r,x,y+r);g.quadraticCurveTo(x+(tx-x)*.3,y,x,y-r)}
+g.fill();g.stroke();
+if(i==5||i==6){g.beginPath();g.moveTo(x-9,y-r);g.quadraticCurveTo(x+(tx-x)*.3-9,y,x-9,y+r);g.stroke()}
+if(neg){g.beginPath();g.arc(tx+6,y,6,0,6.2832);g.fillStyle=c.bg;g.fill();g.stroke()}
+return x+w}
+var EXP=[['A·B',0],['A+B',0],['A',1],['A·B',1],['A+B',1],['A⊕B',0],['A⊕B',1]];
+function ex(g,i,x,y,c,z){var e=EXP[i],s='S = ',w0,w;g.font=z+'px "Segoe UI",system-ui,sans-serif';w0=g.measureText(s).width;w=g.measureText(e[0]).width;T(g,s,x,y,c.tx,z);T(g,e[0],x+w0,y,c.tx,z);if(e[1])L(g,x+w0,y-z+1,x+w0+w,y-z+1,c.tx,1.5)}
+function fld(Q,x,y){var a=0,b=0;Q.forEach(function(q){var dx=x-q.x,dy=y-q.y,r2=dx*dx+dy*dy+36,r3=r2*Math.sqrt(r2);a+=q.q*dx/r3;b+=q.q*dy/r3});return[a,b]}
+function trace(Q,x,y,s,W,H){var p=[[x,y]],i,e,m;for(i=0;i<500;i++){e=fld(Q,x,y);m=Math.hypot(e[0],e[1]);if(m<1e-9)break;x+=s*4*e[0]/m;y+=s*4*e[1]/m;p.push([x,y]);if(x<-10||y<-10||x>W+10||y>H+10)break;if(Q.some(function(q){return q.q*s<0&&Math.hypot(x-q.x,y-q.y)<10}))break}return p}
+function arr(g,x,y,a,z,col){g.fillStyle=col;g.beginPath();g.moveTo(x+Math.cos(a)*z,y+Math.sin(a)*z);g.lineTo(x+Math.cos(a+2.5)*z*.8,y+Math.sin(a+2.5)*z*.8);g.lineTo(x+Math.cos(a-2.5)*z*.8,y+Math.sin(a-2.5)*z*.8);g.closePath();g.fill()}
+function lines(g,Q,W,H,col,n){var s=Q.some(function(q){return q.q>0})?1:-1;Q.forEach(function(q){if(q.q*s<=0)return;for(var k=0;k<n;k++){var a=k/n*6.2832,p=trace(Q,q.x+12*Math.cos(a),q.y+12*Math.sin(a),s,W,H),i,d,e;g.strokeStyle=col;g.lineWidth=1.6;g.beginPath();p.forEach(function(z,j){j?g.lineTo(z[0],z[1]):g.moveTo(z[0],z[1])});g.stroke();for(i=20;i<p.length;i+=28){d=p[i];e=p[i-1];arr(g,d[0],d[1],s>0?Math.atan2(d[1]-e[1],d[0]-e[0]):Math.atan2(e[1]-d[1],e[0]-d[0]),6,col)}}})}
+function garr(g,Q,W,H,col){var x,y,e,m,a,dx,dy;for(x=22;x<W;x+=38)for(y=22;y<H;y+=38){if(Q.some(function(q){return Math.hypot(x-q.x,y-q.y)<20}))continue;e=fld(Q,x,y);m=Math.hypot(e[0],e[1]);a=Math.atan2(e[1],e[0]);g.globalAlpha=Math.min(1,.2+Math.sqrt(m)*14);dx=Math.cos(a)*9;dy=Math.sin(a)*9;L(g,x-dx,y-dy,x+dx,y+dy,col,2);arr(g,x+dx,y+dy,a,6,col);g.globalAlpha=1}}
+function nd(g,x,y,a,z){g.save();g.translate(x,y);g.rotate(a);g.fillStyle=RD;g.beginPath();g.moveTo(z,0);g.lineTo(-z*.25,-z*.28);g.lineTo(-z*.25,z*.28);g.closePath();g.fill();g.fillStyle=BL;g.beginPath();g.moveTo(-z,0);g.lineTo(-z*.25,-z*.28);g.lineTo(-z*.25,z*.28);g.closePath();g.fill();g.restore()}
+var KG=[0,1,3,2],SEG=[63,6,91,79,102,109,125,7,127,111];
+function kgeo(W,H,n){var R=n==4?4:2,C=n==2?2:4,cs=Math.min(64,(W-150)/C,(H-110)/R);return{R:R,C:C,cs:cs,ox:(W-C*cs)/2+26,oy:74}}
+function kidx(n,r,c){return n==4?(KG[r]<<2)|KG[c]:n==3?(r<<2)|KG[c]:(r<<1)|c}
+function kmin(n,m,x){var cu=m.concat(x).map(function(a){return{v:a,k:0}}),pr=[],nx,seen,used,i,j,a,b,d,o,key,ch=[],left=m.slice(),cov=function(p,q){return (q&~p.k)==p.v};
+while(cu.length){nx=[];seen={};used={};for(i=0;i<cu.length;i++)for(j=i+1;j<cu.length;j++){a=cu[i];b=cu[j];if(a.k==b.k){d=a.v^b.v;if(d&&!(d&(d-1))){o={v:a.v&b.v,k:a.k|d};key=o.v+'/'+o.k;used[i]=used[j]=1;if(!seen[key]){seen[key]=1;nx.push(o)}}}}cu.forEach(function(q,i){if(!used[i])pr.push(q)});cu=nx}
+m.forEach(function(q){var cc=pr.filter(function(p){return cov(p,q)});if(cc.length==1&&ch.indexOf(cc[0])<0)ch.push(cc[0])});
+ch.forEach(function(p){left=left.filter(function(q){return !cov(p,q)})});
+while(left.length){var best=null,bs=0;pr.forEach(function(p){var s=left.filter(function(q){return cov(p,q)}).length;if(s>bs){bs=s;best=p}});if(!best)break;ch.push(best);left=left.filter(function(q){return !cov(best,q)})}
+return ch}
+function kterm(p,n){var s='',b,l;for(b=n-1;b>=0;b--){if((p.k>>b)&1)continue;l='ABCD'[n-1-b];s+=((p.v>>b)&1)?l:'<span style="text-decoration:overline">'+l+'</span>'}return s||'1'}
+SIMS.push(
+{id:'gatecat',m:'elx',t:'Catálogo de puertas: símbolos y expresiones',d:'Las siete puertas con su símbolo, su expresión algebraica y su tabla de verdad. El producto es AND, la suma es OR y el círculo al final de un símbolo significa negación.',k:[],hf:function(W){return Math.ceil(7/(W>760?4:W>500?3:2))*190+10},
+tip:'Truco para no confundirte: la puerta con forma de bala es AND (producto, A·B) y la curva con punta es OR (suma, A+B). Si lleva doble curva a la entrada es OR exclusiva (XOR, ⊕).',
+f:function(g,W,H,v,t,c){var cols=W>760?4:W>500?3:2,cw=W/cols,i,r,x,y,cy,sx,n,aa,bb,o;for(i=0;i<7;i++){x=(i%cols)*cw;y=Math.floor(i/cols)*190+10;n=i==2?1:2;cy=y+52;sx=x+cw/2-42;T(g,GNM[i],x+cw/2,y+12,c.mu,14,'center');
+L(g,sx-18,n==1?cy:cy-14,sx,n==1?cy:cy-14,c.mu,2);if(n==2)L(g,sx-18,cy+14,sx,cy+14,c.mu,2);o=gateSym(g,i,sx,cy,84,56,c);L(g,o,cy,o+18,cy,c.mu,2);ex(g,i,x+cw/2-36,y+100,c,15);
+for(r=0;r<(n==1?2:4);r++){aa=n==1?r:r>>1;bb=r&1;T(g,(n==1?aa:aa+' '+bb)+' → '+GF[i](aa,bb),x+cw/2,y+122+r*16,c.tx,13,'center')}}
+return'El <b>producto</b> (·) es AND, la <b>suma</b> (+) es OR y la barra superior es negación. El círculo al final del símbolo también indica negación: NAND = AND negada, NOR = OR negada, XNOR = XOR negada.'}},
+{id:'karn',m:'elx',t:'Mapa de Karnaugh',d:'Pulsa las casillas para poner 1, 0 o X (indiferente). El simulador agrupa los unos en potencias de 2 y calcula la función simplificada.',r:.7,
+k:[['n','Variables',['2 variables (A, B)','3 variables (A, B, C)','4 variables (A, B, C, D)'],2],['x','Modo indiferente: las pulsaciones ponen X',false],['ej','Cargar ejemplo',['Mapa propio','Σm(1,3,5,7) → solo C','Σm(0,2,5,7,8,10,13,15) en 4 variables','Mayoría de 3: Σm(3,5,6,7)'],0]],
+tip:'Reglas: agrupa unos en rectángulos de 1, 2, 4, 8 o 16 casillas; los bordes se tocan (el mapa es como un cilindro); usa los X solo si ayudan a hacer el grupo más grande. Cuanto mayor el grupo, menos variables quedan.',
+f:function(g,W,H,v,t,c,u){var cl=[BL,OR,GN,RD,'#8E5BD6','#14A3A8'],n=v.n+2,N=1<<n,gm=kgeo(W,H,n),cs=gm.cs,i,r,q,m1=[],mx=[],gp,rl,cL,E;
+if(u.ej!==v.ej){u.ej=v.ej;if(v.ej){E=[[1,[1,3,5,7]],[2,[0,2,5,7,8,10,13,15]],[1,[3,5,6,7]]][v.ej-1];v.n=E[0];$('k_n').value=E[0];n=E[0]+2;N=1<<n;gm=kgeo(W,H,n);cs=gm.cs;u.nn=n;u.m=new Array(16).fill(0);E[1].forEach(function(z){u.m[z]=1})}}
+if(!u.m||u.nn!=n){u.nn=n;u.m=new Array(16).fill(0)}
+rl=n==4?['00','01','11','10']:['0','1'];cL=n==2?['0','1']:['00','01','11','10'];
+T(g,'Filas: '+(n==4?'AB':'A')+'   ·   Columnas: '+(n==2?'B':n==3?'BC':'CD'),W/2,26,c.mu,13,'center');
+for(r=0;r<gm.R;r++)T(g,rl[r],gm.ox-8,gm.oy+r*cs+cs/2+5,c.mu,13,'right');for(q=0;q<gm.C;q++)T(g,cL[q],gm.ox+q*cs+cs/2,gm.oy-8,c.mu,13,'center');
+for(i=0;i<N;i++){if(u.m[i]==1)m1.push(i);if(u.m[i]==2)mx.push(i)}
+gp=kmin(n,m1,mx);
+for(r=0;r<gm.R;r++)for(q=0;q<gm.C;q++){var mi=kidx(n,r,q),X=gm.ox+q*cs,Y=gm.oy+r*cs,val=u.m[mi];g.strokeStyle=c.bd;g.lineWidth=1;g.strokeRect(X,Y,cs,cs);T(g,val==2?'X':''+val,X+cs/2,Y+cs/2+cs*.15,val==1?c.tx:c.mu,cs*.42,'center');T(g,''+mi,X+cs-4,Y+cs-5,c.mu,10,'right')}
+gp.forEach(function(p,gi){var col=cl[gi%6];for(r=0;r<gm.R;r++)for(q=0;q<gm.C;q++){var mi=kidx(n,r,q);if((mi&~p.k)==p.v){var ins=3+gi*3;g.fillStyle=col;g.globalAlpha=.2;g.fillRect(gm.ox+q*cs+ins,gm.oy+r*cs+ins,cs-2*ins,cs-2*ins);g.globalAlpha=1;g.strokeStyle=col;g.lineWidth=2.5;g.strokeRect(gm.ox+q*cs+ins,gm.oy+r*cs+ins,cs-2*ins,cs-2*ins)}}});
+if(!m1.length)return'F = <b>0</b> · No hay ningún 1 en el mapa. Pulsa las casillas para ponerlos.';
+return'Σm('+m1.join(', ')+')'+(mx.length?' + d('+mx.join(', ')+')':'')+' → <b>F = '+(gp.length==1&&gp[0].k==N-1?'1':gp.map(function(p){return kterm(p,n)}).join(' + '))+'</b> · '+gp.length+' grupo(s), cada uno con su color. Las variables que cambian dentro de un grupo desaparecen.'},
+pd:function(x,y,W,H,v,u){var n=v.n+2,gm=kgeo(W,H,n),q=Math.floor((x-gm.ox)/gm.cs),r=Math.floor((y-gm.oy)/gm.cs);if(r<0||q<0||r>=gm.R||q>=gm.C||!u.m)return;var m=kidx(n,r,q);u.m[m]=v.x?(u.m[m]==2?0:2):(u.m[m]==1?0:1)}},
+{id:'mux',m:'elx',t:'Multiplexores y demultiplexores',d:'Un multiplexor elige una de varias entradas y la manda a la salida; un demultiplexor hace lo contrario. Pulsa sobre las entradas para cambiar su valor y mueve la línea de selección.',r:.72,
+k:[['md','Circuito',['Multiplexor 4:1','Multiplexor 8:1','Demultiplexor 1:4','Demultiplexor 1:8'],0],['s','Línea de selección S (decimal)',0,7,0,1]],
+tip:'Un multiplexor de n entradas necesita log₂(n) líneas de selección: 2 para 4 entradas y 3 para 8. Es un conmutador de varias posiciones controlado en binario.',
+f:function(g,W,H,v,t,c,u){var dm=v.md>1,n=v.md%2?8:4,S=Math.min(v.s,n-1),sp=(H-110)/n,y0=34,xl=W*.36,xr=W*.62,ym=y0+sp*n/2,i,y,out,on,q,bn=S.toString(2);while(bn.length<Math.log2(n))bn='0'+bn;if(!u.d){u.d=[1,0,1,1,0,1,0,0];u.di=1}
+g.fillStyle=c.bg;g.strokeStyle=c.tx;g.lineWidth=3;g.beginPath();
+if(!dm){g.moveTo(xl,y0-6);g.lineTo(xr,ym-sp);g.lineTo(xr,ym+sp);g.lineTo(xl,y0+sp*n+6)}else{g.moveTo(xl,ym-sp);g.lineTo(xr,y0-6);g.lineTo(xr,y0+sp*n+6);g.lineTo(xl,ym+sp)}g.closePath();g.fill();g.stroke();T(g,dm?'DEMUX':'MUX',(xl+xr)/2,ym+5,c.mu,15,'center');
+if(!dm){for(i=0;i<n;i++){y=y0+sp*(i+.5);on=u.d[i];L(g,xl-62,y,xl,y,i==S?OR:c.mu,i==S?4:2);g.fillStyle=on?GN:c.bd;g.fillRect(xl-106,y-11,44,22);T(g,'D'+i+'='+on,xl-84,y+5,on?'#fff':c.tx,12,'center')}out=u.d[S];L(g,xr,ym,xr+46,ym,out?GN:c.mu,3);dot(g,[xr+62,ym],14,out?GN:c.bd);T(g,'S = '+out,xr+62,ym+34,c.tx,13,'center')}
+else{L(g,xl-62,ym,xl,ym,u.di?OR:c.mu,3);g.fillStyle=u.di?GN:c.bd;g.fillRect(xl-106,ym-11,44,22);T(g,'D='+u.di,xl-84,ym+5,u.di?'#fff':c.tx,12,'center');for(i=0;i<n;i++){y=y0+sp*(i+.5);q=i==S?u.di:0;L(g,xr,y,xr+40,y,q?GN:c.mu,i==S?4:2);dot(g,[xr+54,y],9,q?GN:c.bd);T(g,'Y'+i,xr+70,y+4,c.tx,12)}}
+T(g,'Selección S = '+S+'  (binario '+bn+')',(xl+xr)/2,H-16,c.tx,14,'center');
+return dm?'Con S = '+bn+' el demultiplexor lleva la entrada D = <b>'+u.di+'</b> a la salida <b>Y'+S+'</b>; las demás salidas valen 0. Pulsa la entrada D para cambiarla.':'Con S = '+bn+' el multiplexor deja pasar la entrada <b>D'+S+'</b> = <b>'+out+'</b> hasta la salida. Pulsa las entradas D para cambiar su valor.'},
+pd:function(x,y,W,H,v,u){var dm=v.md>1,n=v.md%2?8:4,sp=(H-110)/n,xl=W*.36,i;if(!u.d||x<xl-106||x>xl-62)return;if(dm){if(Math.abs(y-(34+sp*n/2))<14)u.di^=1;return}for(i=0;i<n;i++){if(Math.abs(y-(34+sp*(i+.5)))<11)u.d[i]^=1}}},
+{id:'encdec',m:'elx',t:'Codificadores y decodificadores',d:'Un decodificador activa una única salida según el código de entrada; un codificador hace lo contrario. Incluye el decodificador BCD a 7 segmentos de los displays.',r:.68,
+k:[['md','Circuito',['Decodificador 2→4','Decodificador 3→8','Decodificador BCD → 7 segmentos','Codificador 8→3 con prioridad'],2],['e','Entrada en decimal (decodificadores)',0,15,5,1]],
+tip:'En un codificador con prioridad, si se activan varias entradas a la vez gana la de mayor índice. El decodificador BCD solo entiende los códigos del 0 al 9; del 10 al 15 apaga el display.',
+f:function(g,W,H,v,t,c,u){var md=v.md,i,y,xl=60,xb=W*.4,xr=W*.62,top=34,hv=H-70,html='',n,N,val,bin,on,b,p,o,V,sp;if(!u.i)u.i=[0,0,0,0,0,0,0,0];
+function bx(x,yy,l,s){g.fillStyle=s?GN:c.bd;g.fillRect(x,yy-11,46,22);T(g,l+'='+s,x+23,yy+5,s?'#fff':c.tx,12,'center')}
+function blk(l){g.fillStyle=c.bg;g.strokeStyle=c.tx;g.lineWidth=3;g.fillRect(xb,top-6,xr-xb,hv+12);g.strokeRect(xb,top-6,xr-xb,hv+12);T(g,l,(xb+xr)/2,top+hv/2+5,c.mu,14,'center')}
+if(md==3){p=-1;sp=hv/8;for(i=0;i<8;i++){y=top+sp*(i+.5);if(u.i[i])p=i;L(g,xl+46,y,xb,y,u.i[i]?OR:c.mu,u.i[i]?3:2);bx(xl,y,'I'+i,u.i[i])}blk('ENC 8→3');o=p<0?0:p;V=p<0?0:1;
+['A2','A1','A0','V'].forEach(function(l,k){var yy=top+hv*(k+.5)/4,bb=k<3?(o>>(2-k))&1:V;L(g,xr,yy,xr+34,yy,bb?GN:c.mu,3);dot(g,[xr+50,yy],11,bb?GN:c.bd);T(g,l+'='+bb,xr+68,yy+4,c.tx,13)});
+html=p<0?'Ninguna entrada activa: V = 0 y la salida no es válida. Pulsa las entradas I0 a I7 para activarlas.':'Entradas activas: '+u.i.map(function(s,k){return s?'I'+k:''}).filter(Boolean).join(', ')+' → gana la de mayor prioridad, <b>I'+p+'</b> → salida A2 A1 A0 = <b>'+('00'+p.toString(2)).slice(-3)+'</b> (V = 1).'}
+else{n=md==0?2:md==1?3:4;N=md==2?10:1<<n;val=md<2?v.e%N:v.e;bin=('0000'+val.toString(2)).slice(-n);
+for(i=0;i<n;i++){b=n-1-i;on=(val>>b)&1;y=top+hv*(i+.5)/n;bx(xl,y,md==2?'DCBA'[i]:'A'+b,on);L(g,xl+46,y,xb,y,on?OR:c.mu,on?3:2)}blk(md==2?'BCD → 7 seg':'DEC '+n+'→'+N);
+if(md<2){sp=hv/N;for(i=0;i<N;i++){y=top+sp*(i+.5);on=i==val;L(g,xr,y,xr+34,y,on?GN:c.mu,on?4:2);dot(g,[xr+48,y],10,on?GN:c.bd);T(g,'Y'+i,xr+66,y+4,c.tx,12)}html='Entrada '+val+' = binario '+bin+' → se activa solo la salida <b>Y'+val+'</b>. Un decodificador de n bits tiene 2ⁿ salidas y activa una única.'}
+else{var sw=Math.max(50,Math.min(80,W-xr-70)),sh=sw*1.8,sx=xr+14,sy=top+Math.max(0,(hv-sh)/2),tk=Math.max(8,sw*.14),SG=[[tk,0,sw-2*tk,tk],[sw-tk,tk,tk,sh/2-tk*1.5],[sw-tk,sh/2+tk*.5,tk,sh/2-tk*1.5],[tk,sh-tk,sw-2*tk,tk],[0,sh/2+tk*.5,tk,sh/2-tk*1.5],[0,tk,tk,sh/2-tk*1.5],[tk,sh/2-tk/2,sw-2*tk,tk]];
+SG.forEach(function(r,k){g.fillStyle=(val<=9&&((SEG[val]>>k)&1))?RD:c.bd;g.fillRect(sx+r[0],sy+r[1],r[2],r[3])});L(g,xr,top+hv/2,sx-6,top+hv/2,c.mu,2);
+html=val>9?'Código BCD no válido (10 a 15): el decodificador apaga el display.':'Dígito <b>'+val+'</b> (BCD '+bin+') → segmentos encendidos: <b>'+'abcdefg'.split('').filter(function(l,k){return (SEG[val]>>k)&1}).join(' ')+'</b>'}}
+return html},
+pd:function(x,y,W,H,v,u){if(v.md!=3||!u.i||x<60||x>106)return;var sp=(H-70)/8,i;for(i=0;i<8;i++){if(Math.abs(y-(34+sp*(i+.5)))<11)u.i[i]^=1}}},
+{id:'ondas',m:'ele',t:'Tipos de onda',d:'Senoidal, cuadrada, triangular, diente de sierra y pulsos. Cambia la amplitud, el ciclo de trabajo y el nivel de continua, y observa cómo cambian el valor medio y el eficaz.',r:.6,
+k:[['w','Forma de onda',['Senoidal','Cuadrada','Triangular','Diente de sierra','Pulsos (0 a Vp)'],0],['A','Amplitud Vp (V)',1,10,5,1],['dc','Nivel de continua (V)',-5,5,0,1],['d','Ciclo de trabajo (cuadrada y pulsos, %)',10,90,50,5],['f','Velocidad (cámara lenta, Hz)',.2,2,.5,.1]],
+tip:'Cambia el ciclo de trabajo de la cuadrada: el valor medio sube o baja, pero el eficaz también cambia. Así se regula la potencia en un motor o una lámpara con PWM.',
+f:function(g,W,H,v,t,c,u,dt){var x0=48,y0=14,pw=W-x0-16,ph=H-y0-26,cy=y0+ph/2,sc=ph/2/15,D=v.d/100,w=v.w,i,x,k,y,N=400,s1=0,s2=0,mean,rms,pp;
+function wf(th){th=th-Math.floor(th);return w==0?Math.sin(6.2832*th):w==1?(th<D?1:-1):w==2?(th<.25?4*th:th<.75?2-4*th:4*th-4):w==3?2*th-1:(th<D?1:0)}
+for(i=0;i<N;i++){y=v.A*wf(i/N)+v.dc;s1+=y;s2+=y*y}mean=s1/N;rms=Math.sqrt(s2/N);pp=v.A*(w==4?1:2);u.a=(u.a||0)+v.f*dt;
+for(k=-15;k<=15;k+=5){L(g,x0,cy-k*sc,x0+pw,cy-k*sc,k?c.bd:c.mu,1);T(g,k+' V',x0-6,cy-k*sc+4,c.mu,11,'right')}
+g.strokeStyle=BL;g.lineWidth=3;g.beginPath();for(x=0;x<=pw;x+=2){y=cy-sc*(v.A*wf(2*x/pw+u.a)+v.dc);x?g.lineTo(x0+x,y):g.moveTo(x0,y)}g.stroke();
+g.setLineDash([6,4]);L(g,x0,cy-sc*mean,x0+pw,cy-sc*mean,GN,2);L(g,x0,cy-sc*rms,x0+pw,cy-sc*rms,OR,2);g.setLineDash([]);T(g,'medio',x0+pw,cy-sc*mean-4,GN,12,'right');T(g,'eficaz',x0+pw,cy-sc*rms-4,OR,12,'right');
+return'Valor medio = <b>'+F(mean)+' V</b> (línea verde) · Valor eficaz = <b>'+F(rms)+' V</b> (línea naranja) · Pico a pico = '+F(pp)+' V · '+['Senoidal: Vef = Vp/√2 ≈ 0,707·Vp y valor medio 0.','Cuadrada simétrica: Vef = Vp y valor medio 0. Con ciclo distinto de 50 % aparece valor medio.','Triangular: Vef = Vp/√3 ≈ 0,577·Vp.','Diente de sierra: Vef = Vp/√3 ≈ 0,577·Vp.','Pulsos: valor medio = Vp · ciclo de trabajo (así funciona el PWM).'][w]}},
+{id:'cargas',m:'ele',t:'Cargas eléctricas y campo eléctrico',d:'Arrastra las cargas con el ratón o el dedo. Las flechas muestran el sentido de la fuerza que sentiría una carga positiva: salen de las cargas + y entran en las −. Pulsa en cualquier punto para colocar una carga de prueba.',r:.62,drag:1,
+k:[['cfg','Configuración',['Una carga positiva','Una carga negativa','Dipolo (+ y −)','Dos cargas positivas','Dos cargas negativas','Tres cargas'],2],['rep','Representación',['Líneas de campo','Flechas en cuadrícula','Líneas y flechas'],2],['qm','Intensidad de las cargas',1,5,3,1],['pr','Carga de prueba (muestra la fuerza)',true]],
+tip:'Prueba el dipolo y acerca la carga de prueba a la carga positiva y luego a la negativa: la fuerza cambia de sentido. Dos cargas del mismo signo hacen que las líneas se «empujen» entre sí.',
+f:function(g,W,H,v,t,c,u){var CF=[[[.5,.5,1]],[[.5,.5,-1]],[[.35,.5,1],[.65,.5,-1]],[[.35,.5,1],[.65,.5,1]],[[.35,.5,-1],[.65,.5,-1]],[[.3,.68,1],[.7,.68,1],[.5,.3,-1]]],Q,e,m,tp,len,a;
+if(u.cf!==v.cfg){u.cf=v.cfg;u.q=CF[v.cfg].map(function(z){return{x:z[0],y:z[1],q:z[2]}})}if(!u.t)u.t={x:.2,y:.25};
+Q=u.q.map(function(q){return{x:q.x*W,y:q.y*H,q:q.q*v.qm/3}});
+if(v.rep!=1)lines(g,Q,W,H,'#38BDF8',12);if(v.rep!=0)garr(g,Q,W,H,'#38BDF8');
+Q.forEach(function(q){dot(g,[q.x,q.y],16,q.q>0?RD:BL);T(g,q.q>0?'+':'−',q.x,q.y+7,'#fff',22,'center')});
+if(v.pr){tp={x:u.t.x*W,y:u.t.y*H};e=fld(Q,tp.x,tp.y);m=Math.hypot(e[0],e[1]);a=Math.atan2(e[1],e[0]);len=Math.min(90,Math.sqrt(m)*3500);L(g,tp.x,tp.y,tp.x+Math.cos(a)*len,tp.y+Math.sin(a)*len,OR,4);arr(g,tp.x+Math.cos(a)*len,tp.y+Math.sin(a)*len,a,9,OR);dot(g,[tp.x,tp.y],8,'#FACC15');T(g,'+q',tp.x,tp.y-14,c.tx,12,'center')}
+return'Cargas del mismo signo se repelen y de distinto signo se atraen. Las flechas azules indican el sentido del campo; la flecha naranja es la <b>fuerza sobre la carga de prueba positiva</b>'+(v.pr?': cerca de una carga + se aleja de ella y cerca de una − apunta hacia ella.':'.')},
+pd:function(x,y,W,H,v,u){var i;if(!u.q)return;u.dr=null;for(i=0;i<u.q.length;i++){if(Math.hypot(x-u.q[i].x*W,y-u.q[i].y*H)<22){u.dr=i;return}}if(v.pr){u.t={x:x/W,y:y/H};u.dr='t'}},
+pm:function(x,y,W,H,v,u){if(u.dr==null)return;var p={x:Math.max(.02,Math.min(.98,x/W)),y:Math.max(.04,Math.min(.96,y/H))};if(u.dr=='t')u.t=p;else{u.q[u.dr].x=p.x;u.q[u.dr].y=p.y}},
+pu:function(x,y,W,H,v,u){u.dr=null}},
+{id:'iman',m:'ele',t:'Imán y campo magnético',d:'El campo sale del polo norte (rojo), entra por el sur (azul) y dentro del imán va de sur a norte. Gira el imán, arrastra la brújula y compara líneas de campo, limaduras de hierro y brújulas.',r:.62,drag:1,
+k:[['rep','Representación',['Líneas de campo con flechas','Limaduras de hierro','Brújulas','Todo a la vez'],0],['ang','Giro del imán (°)',0,180,0,5],['inv','Invertir polos',false]],
+tip:'La punta roja de la brújula apunta hacia el polo sur del imán, porque se alinea con el campo. Por eso al extremo de la aguja que señala el norte geográfico se le llama polo norte. Arrastra la brújula por el lienzo.',
+f:function(g,W,H,v,t,c,u){var a=v.ang*.017453,ML=Math.min(160,W*.3),cx=W/2,cy=H/2,s=v.inv?-1:1,dx=Math.cos(a)*ML/2*s,dy=Math.sin(a)*ML/2*s,Q=[{x:cx+dx,y:cy+dy,q:1},{x:cx-dx,y:cy-dy,q:-1}],x,y,e,m,an,al,rep=v.rep,px,py,jx,jy;if(!u.c)u.c={x:.78,y:.22};
+if(rep==1||rep==3){for(x=10;x<W;x+=14)for(y=10;y<H;y+=14){jx=x+((x*7+y*13)%5)-2;jy=y+((x*11+y*3)%5)-2;e=fld(Q,jx,jy);m=Math.hypot(e[0],e[1]);an=Math.atan2(e[1],e[0]);al=Math.min(.9,.18+Math.sqrt(m)*10);g.strokeStyle='rgba(96,125,139,'+al+')';g.lineWidth=1.5;g.beginPath();g.moveTo(jx-Math.cos(an)*5,jy-Math.sin(an)*5);g.lineTo(jx+Math.cos(an)*5,jy+Math.sin(an)*5);g.stroke()}}
+if(rep==0||rep==3)lines(g,Q,W,H,'#38BDF8',14);
+if(rep==2||rep==3){for(x=40;x<W;x+=62)for(y=40;y<H;y+=62){if(Math.hypot(x-cx,y-cy)<ML/2+24)continue;e=fld(Q,x,y);nd(g,x,y,Math.atan2(e[1],e[0]),12)}}
+g.save();g.translate(cx,cy);g.rotate(a);g.fillStyle=s>0?BL:RD;g.fillRect(-ML/2,-15,ML/2,30);g.fillStyle=s>0?RD:BL;g.fillRect(0,-15,ML/2,30);T(g,s>0?'S':'N',-ML/4,6,'#fff',16,'center');T(g,s>0?'N':'S',ML/4,6,'#fff',16,'center');L(g,-ML/5*s,0,ML/5*s,0,'#fff',2);arr(g,ML/5*s,0,s>0?0:Math.PI,6,'#fff');g.restore();
+px=u.c.x*W;py=u.c.y*H;e=fld(Q,px,py);dot(g,[px,py],26,c.bg);g.strokeStyle=c.tx;g.lineWidth=2;g.beginPath();g.arc(px,py,26,0,6.2832);g.stroke();nd(g,px,py,Math.atan2(e[1],e[0]),21);
+return'Cada flecha o aguja indica el <b>sentido del campo magnético</b>. Fuera del imán va de norte (rojo) a sur (azul); dentro, de sur a norte, por eso las líneas son cerradas. Las limaduras de hierro se orientan siguiendo esas líneas y son más visibles donde el campo es más intenso, cerca de los polos.'},
+pd:function(x,y,W,H,v,u){u.dr=1;u.c={x:x/W,y:y/H}},pm:function(x,y,W,H,v,u){if(u.dr)u.c={x:Math.max(.03,Math.min(.97,x/W)),y:Math.max(.05,Math.min(.95,y/H))}},pu:function(x,y,W,H,v,u){u.dr=0}},
+{id:'rc',m:'ele',t:'Carga y descarga de un condensador (RC)',d:'Un condensador no se carga de golpe: lo hace siguiendo una curva exponencial cuyo ritmo marca la constante de tiempo τ = R·C. Mira cómo cambia con R y C.',r:.55,
+k:[['V','Tensión de la fuente (V)',1,24,12,1],['R','Resistencia R (kΩ)',1,100,10,1],['C','Capacidad C (µF)',10,1000,100,10],['ch','Proceso',['Carga','Descarga'],0]],
+tip:'Duplica R o C y la curva se estira al doble. Tras 5τ el condensador está prácticamente cargado (99 %). Por eso los temporizadores analógicos usan un RC.',
+f:function(g,W,H,v,t,c,u,dt){var tau=v.R*1e3*v.C*1e-6,T6=6*tau,x0=54,y0=24,pw=W-x0-24,ph=H-y0-46,k,x,y,ch=v.ch==0;u.t=((u.t||0)+dt*tau)%T6;
+function vc(q){return ch?v.V*(1-Math.exp(-q/tau)):v.V*Math.exp(-q/tau)}function px(q){return x0+q/T6*pw}function py(q){return y0+ph-q/v.V*ph}
+L(g,x0,y0,x0,y0+ph,c.mu,2);L(g,x0,y0+ph,x0+pw,y0+ph,c.mu,2);for(k=1;k<=6;k++){L(g,px(k*tau),y0+ph,px(k*tau),y0+ph+5,c.mu,1);T(g,k+'τ',px(k*tau),y0+ph+20,c.mu,12,'center')}
+g.setLineDash([4,4]);var lv=py(v.V*(ch?.632:.368));L(g,x0,lv,px(tau),lv,c.mu,1);L(g,px(tau),lv,px(tau),y0+ph,c.mu,1);g.setLineDash([]);
+g.strokeStyle=BL;g.lineWidth=3;g.beginPath();for(x=0;x<=pw;x+=3){y=py(vc(x/pw*T6));x?g.lineTo(x0+x,y):g.moveTo(x0,y)}g.stroke();dot(g,[px(u.t),py(vc(u.t))],7,OR);T(g,'Vc (V)',x0+6,y0+12,c.mu,12);T(g,v.V+' V',x0-6,y0+8,c.mu,11,'right');
+return'τ = R · C = <b>'+(tau<1?F(tau*1000)+' ms':F(tau)+' s')+'</b> · En un tiempo τ la tensión del condensador '+(ch?'alcanza el 63 %':'baja al 37 %')+' de '+v.V+' V · Tras 5τ está '+(ch?'cargado':'descargado')+' · Ahora Vc = <b>'+F(vc(u.t))+' V</b>'}},
+{id:'bin',m:'elx',t:'Sistemas de numeración',d:'Pulsa las lámparas para encender bits o mueve el deslizador. Verás el mismo número en binario, hexadecimal, octal, BCD y código Gray.',r:.42,
+k:[['n','Número (decimal)',0,255,37,1]],tip:'Cada bit vale el doble que el de su derecha: 128, 64, 32, 16, 8, 4, 2, 1. El número es la suma de los pesos de los bits encendidos. Un dígito hexadecimal equivale a 4 bits.',
+f:function(g,W,H,v,t,c){var n=v.n,lw=Math.min(72,(W-30)/8),x0=(W-8*lw)/2,i,b,s=[],bin='',x,on,bcd,gr;
+for(i=0;i<8;i++){b=7-i;x=x0+i*lw+lw/2;on=(n>>b)&1;dot(g,[x,H*.36],Math.min(24,lw*.36),on?OR:c.bd);T(g,''+on,x,H*.36+6,on?'#fff':c.mu,18,'center');T(g,''+(1<<b),x,H*.36+lw*.5+20,c.mu,13,'center');bin+=on;if(on)s.push(1<<b)}
+T(g,s.length?s.join(' + ')+' = '+n:'0 = 0',W/2,H*.88,c.tx,16,'center');
+bcd=(''+n).split('').map(function(d){var q=(+d).toString(2);while(q.length<4)q='0'+q;return q}).join(' ');gr=(n^(n>>1)).toString(2);while(gr.length<8)gr='0'+gr;
+return'Binario = <b>'+bin+'</b> · Hexadecimal = <b>0x'+n.toString(16).toUpperCase()+'</b> · Octal = <b>'+n.toString(8)+'</b> · BCD = '+bcd+' · Gray = '+gr},
+pd:function(x,y,W,H,v){var lw=Math.min(72,(W-30)/8),x0=(W-8*lw)/2,i=Math.floor((x-x0)/lw);if(i<0||i>7)return;v.n^=(1<<(7-i));$('k_n').value=v.n;$('k_nv').textContent=v.n;(ST.vals.bin=ST.vals.bin||{}).n=v.n;sv()}}
+);
+var M0=1.2566e-6;
+function pt(g,x,y,on,col){g.strokeStyle=col;g.lineWidth=1.5;g.beginPath();g.arc(x,y,7,0,6.2832);g.stroke();if(on){g.fillStyle=col;g.beginPath();g.arc(x,y,2.5,0,6.2832);g.fill()}else{L(g,x-3.5,y-3.5,x+3.5,y+3.5,col,1.5);L(g,x-3.5,y+3.5,x+3.5,y-3.5,col,1.5)}}
+function lp(g,x,y,r,cw,col){g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();g.arc(x,y,r,0,6.2832);g.stroke();arr(g,x,y-r,cw?0:Math.PI,6,col);arr(g,x,y+r,cw?Math.PI:0,6,col)}
+SIMS.push(
+{id:'faraday',m:'ele',t:'Inducción de Faraday y ley de Lenz',d:'Mueve un imán dentro de una bobina: solo hay corriente mientras el flujo magnético cambia. La aguja indica el sentido de la corriente inducida, que siempre se opone a la causa que la produce (ley de Lenz).',r:.55,
+k:[['mode','Movimiento del imán',['Automático (vaivén)','Manual (deslizador)'],0],['vel','Velocidad del vaivén',.3,3,1,.1],['pos','Posición del imán (modo manual)',-10,10,-8,.5],['N','Espiras de la bobina',5,100,20,5],['inv','Invertir polos del imán',false]],
+tip:'Prueba en modo manual: con el imán quieto dentro de la bobina la aguja vuelve a cero, aunque el campo sea intenso. Lo que induce corriente no es el campo, sino que el flujo varíe. Alejarlo y acercarlo invierte el sentido de la aguja.',
+f:function(g,W,H,v,t,c,u,dt){var s=v.inv?-1:1,sx=Math.min(W*.035,30),cx=W/2,cy=H*.68,n=Math.min(12,Math.round(v.N/10)+3),gx=cx,gy=H*.3,xm,ph,tg,e,df,k,mx,d,txt;
+if(v.mode==0){u.a=(u.a||0)+v.vel*1.5*dt;xm=9*Math.sin(u.a)}else xm=v.pos;
+ph=s*Math.exp(-(xm/3.5)*(xm/3.5));if(dt>0){u.dp=u.pp===undefined?0:(ph-u.pp)/dt;tg=-v.N*u.dp;u.e=(u.e||0)+(tg-(u.e||0))*Math.min(1,dt*10)}u.pp=ph;e=u.e||0;df=Math.tanh(e/(v.N*8));
+L(g,cx-n*3,cy-30,gx-40,gy+4,c.mu,2);L(g,cx+n*3,cy-30,gx+40,gy+4,c.mu,2);g.strokeStyle=c.mu;g.lineWidth=2;g.beginPath();g.arc(gx,gy,48,Math.PI,6.2832);g.stroke();L(g,gx-48,gy,gx+48,gy,c.mu,1);T(g,'0',gx,gy-52,c.mu,12,'center');
+L(g,gx,gy,gx+44*Math.sin(df*1.2),gy-44*Math.cos(df*1.2),RD,3);dot(g,[gx,gy],5,c.tx);
+for(k=0;k<n;k++){g.strokeStyle=OR;g.lineWidth=2.5;g.beginPath();g.ellipse(cx-n*3+k*6,cy,9,30,0,0,6.2832);g.stroke()}
+mx=cx+xm*sx;g.fillStyle=s>0?BL:RD;g.fillRect(mx-42,cy-14,42,28);g.fillStyle=s>0?RD:BL;g.fillRect(mx,cy-14,42,28);T(g,s>0?'S':'N',mx-21,cy+6,'#fff',16,'center');T(g,s>0?'N':'S',mx+21,cy+6,'#fff',16,'center');
+d=u.dp||0;txt=Math.abs(d)<.03?'El flujo no varía: no hay fem ni corriente.':(d*ph>0?'El flujo aumenta → la corriente inducida crea un campo que <b>se opone</b> al aumento (ley de Lenz).':'El flujo disminuye → la corriente inducida crea un campo que <b>intenta mantenerlo</b>.');
+return'ε = −N · ΔΦ/Δt · '+txt+' · Más espiras o más velocidad dan más fem.'}},
+{id:'laplace',m:'ele',t:'Fuerza sobre un conductor (ley de Laplace)',d:'Un conductor con corriente dentro de un campo magnético sufre una fuerza. Es el principio de todos los motores eléctricos. Cambia el campo, la corriente o la longitud y mira hacia dónde y cuánto empuja.',r:.55,
+k:[['B','Campo magnético B (T)',.1,2,1,.1],['I','Intensidad I (A)',0,20,8,1],['Lc','Longitud del conductor L (m)',.1,1,.5,.1],['ib','Invertir el campo',false],['ii','Invertir la corriente',false]],
+tip:'Regla de la mano izquierda (motores): índice = campo B, corazón = corriente I, pulgar = fuerza F. Si inviertes solo el campo o solo la corriente, la fuerza cambia de sentido; si inviertes ambos, no cambia.',
+f:function(g,W,H,v,t,c,u,dt){var Fz=v.B*v.I*v.Lc,sg=(v.ii?1:-1)*(v.ib?-1:1),sep=H*(.26+.4*v.Lc),cy=H/2,x0=W*.14,x1=W*.9,x,y,bx,len;
+u.p=(u.p===undefined?.5:u.p)+sg*Fz*.03*dt;if(u.p>1)u.p=.1;if(u.p<.1)u.p=1;bx=x0+30+(x1-x0-60)*((u.p-.1)/.9);
+g.globalAlpha=.5;for(x=28;x<W;x+=48)for(y=26;y<H;y+=44)pt(g,x,y,!v.ib,c.mu);g.globalAlpha=1;
+L(g,x0,cy-sep/2,x1,cy-sep/2,c.tx,4);L(g,x0,cy+sep/2,x1,cy+sep/2,c.tx,4);L(g,x0,cy-sep/2,x0,cy-8,c.tx,3);L(g,x0,cy+8,x0,cy+sep/2,c.tx,3);
+L(g,x0-(v.ii?7:12),cy-8,x0+(v.ii?7:12),cy-8,c.tx,4);L(g,x0-(v.ii?12:7),cy+5,x0+(v.ii?12:7),cy+5,c.tx,4);
+L(g,bx,cy-sep/2,bx,cy+sep/2,OR,8);arr(g,bx-18,cy,v.ii?-1.5708:1.5708,9,GN);T(g,'I',bx-34,cy+5,GN,13,'center');
+len=Math.min(110,10+Fz*5);L(g,bx,cy+24,bx+sg*len,cy+24,RD,5);arr(g,bx+sg*len,cy+24,sg>0?0:Math.PI,11,RD);T(g,'F',bx+sg*len/2,cy+16,RD,14,'center');
+T(g,v.ib?'Campo B hacia dentro de la pantalla':'Campo B hacia fuera de la pantalla',14,H-12,c.mu,12);
+return'F = B · I · L · sen θ = '+F(v.B)+' · '+v.I+' · '+F(v.Lc)+' = <b>'+F(Fz)+' N</b> (aquí θ = 90°: si el conductor fuese paralelo al campo, F = 0) · La fuerza empuja el conductor '+(sg>0?'hacia la derecha':'hacia la izquierda')+'.'}},
+{id:'solen',m:'ele',t:'Solenoide y electroimán',d:'Una bobina con corriente se comporta como un imán de barra. Cambia las espiras, la corriente y el núcleo para ver cuánto crece el campo B y cómo salen las líneas por el polo norte.',r:.58,
+k:[['N','Número de espiras N',10,500,100,10],['I','Intensidad I (A)',.1,5,1,.1],['Lc','Longitud del solenoide (cm)',5,40,20,1],['core','Núcleo',['Aire','Hierro dulce'],0],['inv','Invertir el sentido de la corriente',false]],
+tip:'El hierro dulce concentra las líneas de campo y multiplica B por su permeabilidad relativa. Así funcionan los electroimanes, los relés y las bobinas de los contactores. Invertir la corriente intercambia los polos.',
+f:function(g,W,H,v,t,c){var mr=v.core?200:1,B=M0*mr*v.N*v.I/(v.Lc/100),s=v.inv?-1:1,cx=W/2,cy=H*.44,Lp=W*.2+v.Lc*W*.006,h=64,n=Math.min(16,Math.round(v.N/30)+4),Q=[{x:cx+s*Lp/2,y:cy,q:1},{x:cx-s*Lp/2,y:cy,q:-1}],nl=Math.max(4,Math.min(20,Math.round(4+Math.log10(1+B*1000)*5))),k,x,yb=H*.88;
+lines(g,Q,W,H,'#38BDF8',nl);if(v.core){g.fillStyle='rgba(120,144,156,.6)';g.fillRect(cx-Lp/2,cy-h*.3,Lp,h*.6)}
+for(k=0;k<n;k++){x=cx-Lp/2+(k+.5)*Lp/n;L(g,x-4,cy-h/2,x+4,cy+h/2,OR,3)}
+L(g,cx-Lp/2,cy+h/2,cx-Lp/2,yb,c.mu,2);L(g,cx+Lp/2,cy+h/2,cx+Lp/2,yb,c.mu,2);L(g,cx-Lp/2,yb,cx-8,yb,c.mu,2);L(g,cx+Lp/2,yb,cx+8,yb,c.mu,2);L(g,cx-8,yb-10,cx-8,yb+10,c.tx,4);L(g,cx+6,yb-5,cx+6,yb+5,c.tx,4);
+T(g,'N',cx+s*(Lp/2+18),cy-h/2-6,RD,18,'center');T(g,'S',cx-s*(Lp/2+18),cy-h/2-6,BL,18,'center');for(k=-1;k<=1;k++)arr(g,cx+s*k*Lp/4,cy,s>0?0:Math.PI,8,c.tx);
+return'B = μ₀ · μr · N · I / L = <b>'+F(B*1000)+' mT</b> · Con núcleo de hierro dulce el campo se multiplica por μr (aquí ≈ 200) · Regla de la mano derecha: dedos = sentido de la corriente en las espiras, pulgar = polo norte. Dentro del solenoide el campo es casi uniforme.'}},
+{id:'alter',m:'ele',t:'Generador de corriente alterna (alternador)',d:'Una espira que gira dentro de un campo magnético genera una fem senoidal. Mira cómo el flujo y la fem van desfasados: cuando el flujo es máximo, la fem es cero.',r:.55,
+k:[['f','Velocidad de giro (cámara lenta, Hz)',.2,2,.5,.1],['B','Campo magnético B (T)',.1,2,1,.1],['N','Espiras N',1,200,50,1],['S','Superficie de la espira (cm²)',50,500,200,10]],
+tip:'Así se genera la electricidad de la red: una turbina hace girar un imán dentro de bobinas. Girar más rápido o con más espiras sube la tensión máxima. En la red europea el giro equivale a 50 ciclos por segundo.',
+f:function(g,W,H,v,t,c,u,dt){var cxm=Math.min(W*.22,130),cy=H/2,r=Math.min(46,H*.17),px0=W*.5,pw=W-px0-16,ph=H*.3,Em=v.N*v.B*(v.S/1e4)*314.16,al,k,x,yv,p1x,p1y,m;u.a=(u.a||0)+6.2832*v.f*dt;al=u.a;
+g.fillStyle=RD;g.fillRect(cxm-112,cy-60,40,120);T(g,'N',cxm-92,cy+6,'#fff',18,'center');g.fillStyle=BL;g.fillRect(cxm+72,cy-60,40,120);T(g,'S',cxm+92,cy+6,'#fff',18,'center');
+for(k=-2;k<=2;k++){L(g,cxm-68,cy+k*20,cxm+60,cy+k*20,c.mu,1.5);arr(g,cxm+66,cy+k*20,0,6,c.mu)}
+p1x=cxm+r*Math.cos(al);p1y=cy-r*Math.sin(al);L(g,p1x,p1y,2*cxm-p1x,2*cy-p1y,OR,5);dot(g,[p1x,p1y],7,GN);dot(g,[2*cxm-p1x,2*cy-p1y],7,GN);dot(g,[cxm,cy],4,c.tx);
+L(g,px0,cy,px0+pw,cy,c.bd,1);[[BL,function(a){return Math.sin(a)}],[OR,function(a){return -Math.cos(a)}]].forEach(function(q){g.strokeStyle=q[0];g.lineWidth=2.5;g.beginPath();for(x=0;x<=pw;x+=3){yv=cy-ph*q[1](x/pw*12.566);x?g.lineTo(px0+x,yv):g.moveTo(px0,yv)}g.stroke()});
+m=al%12.566;x=px0+m/12.566*pw;L(g,x,cy-ph*1.15,x,cy+ph*1.15,c.mu,1);dot(g,[x,cy-ph*Math.sin(m)],6,BL);dot(g,[x,cy+ph*Math.cos(m)],6,OR);T(g,'Φ (flujo)',px0,cy-ph-10,BL,12);T(g,'ε (fem)',px0+80,cy-ph-10,OR,12);
+return'Φ(t) = N·B·S·sen(ωt) · ε(t) = −dΦ/dt = N·B·S·ω·cos(ωt) · Fem máxima (a 50 Hz) = N·B·S·ω = <b>'+F(Em)+' V</b> · El flujo es máximo cuando la fem es cero, y al revés (desfase de 90°).'}},
+{id:'fouc',m:'ele',t:'Corrientes de Foucault',d:'Una placa metálica que se mueve en un campo magnético se llena de corrientes parásitas en forma de remolinos. Calientan el metal y frenan la placa. Compara una placa maciza con una de chapas laminadas.',r:.55,
+k:[['v','Velocidad de la placa',.2,3,1,.1],['B','Campo magnético B (T)',.1,2,1,.1],['lam','Material',['Placa maciza','Chapas laminadas aisladas'],0]],
+tip:'Por eso los núcleos de transformadores y motores se hacen con chapas finas aisladas entre sí: cortan las corrientes de Foucault y reducen el calentamiento. En cambio, el freno de inducción de un tren o de una cocina de inducción las aprovecha.',
+f:function(g,W,H,v,t,c,u,dt){var pw=W*.28,ph=H*.36,cy=H/2,fx0=W*.34,fx1=W*.66,solid=v.lam==0,rel=(v.B*v.v)*(v.B*v.v)/36*100*(solid?1:.06),x,i,a,b,ent,lea,r,sh,lx,ly;
+u.x=(u.x===undefined?-pw:u.x)+v.v*110*dt;if(u.x>W)u.x=-pw;
+g.fillStyle='rgba(56,189,248,.10)';g.fillRect(fx0,H*.12,fx1-fx0,H*.76);for(x=fx0+24;x<fx1;x+=40)for(i=H*.2;i<H*.85;i+=44)pt(g,x,i,true,'rgba(56,189,248,.8)');
+g.fillStyle='#90A4AE';g.fillRect(u.x,cy-ph/2,pw,ph);g.fillStyle='rgba(239,68,68,'+Math.min(.85,rel/100*1.6)+')';g.fillRect(u.x,cy-ph/2,pw,ph);
+if(!solid)for(i=1;i<6;i++)L(g,u.x,cy-ph/2+i*ph/6,u.x+pw,cy-ph/2+i*ph/6,c.bg,2);
+a=Math.max(u.x,fx0);b=Math.min(u.x+pw,fx1);ent=u.x+pw>fx0&&u.x+pw<fx1&&!(u.x>fx0&&u.x<fx1);lea=u.x>fx0&&u.x<fx1&&!(u.x+pw>fx0&&u.x+pw<fx1);
+if(b>a&&(ent||lea)){lx=(a+b)/2;r=Math.min((b-a)/2*.85,H*.15);if(solid)lp(g,lx,cy,r,ent,ent?OR:GN);else{sh=ph/6;for(i=0;i<6;i++)lp(g,lx,cy-ph/2+sh*(i+.5),Math.min(r*.5,sh*.38),ent,ent?OR:GN)}
+L(g,u.x+pw/2,cy+ph/2+24,u.x+pw/2-60,cy+ph/2+24,RD,4);arr(g,u.x+pw/2-60,cy+ph/2+24,Math.PI,10,RD);T(g,'F freno',u.x+pw/2-30,cy+ph/2+42,RD,12,'center')}
+L(g,u.x+pw/2-30,cy-ph/2-18,u.x+pw/2+30,cy-ph/2-18,c.tx,3);arr(g,u.x+pw/2+30,cy-ph/2-18,0,9,c.tx);T(g,'v',u.x+pw/2,cy-ph/2-26,c.tx,13,'center');
+return(solid?'Placa maciza: las corrientes de Foucault circulan por toda la sección → mucho calor y mucha fuerza de frenado.':'Chapas laminadas: las láminas aisladas obligan a las corrientes a dar vueltas en lazos pequeños → pérdidas mucho menores.')+' Entra al campo → remolino en sentido horario; sale → antihorario (ley de Lenz). Pérdidas relativas: <b>'+F(rel)+' %</b> (∝ B²·v², y mucho menores con chapas finas).'}},
+{id:'rl',m:'ele',t:'Autoinducción: carga y descarga de una bobina (RL)',d:'Una bobina se opone a los cambios de corriente: al cerrar el interruptor la corriente sube poco a poco y al abrirlo baja poco a poco. La constante de tiempo es τ = L/R.',r:.55,
+k:[['V','Tensión de la fuente (V)',1,24,12,1],['R','Resistencia R (Ω)',1,100,10,1],['Lh','Bobina L (H)',.01,2,.5,.01],['sw','Interruptor',['Cerrar (la corriente sube)','Abrir (la corriente baja)'],0]],
+tip:'Una bobina grande o una resistencia pequeña hacen τ mayor y la corriente tarda más. Al abrir bruscamente un circuito con bobina aparece una tensión muy alta: por eso los contactores llevan supresores y los motores diodos de protección.',
+f:function(g,W,H,v,t,c,u,dt){var tau=v.Lh/v.R,T6=6*tau,x0=54,y0=24,pw=W-x0-24,ph=H-y0-46,cl=v.sw==0,Im=v.V/v.R,k,x,zy=y0+ph/2,ci;u.t=((u.t||0)+dt*tau)%T6;
+function ii(q){return cl?Im*(1-Math.exp(-q/tau)):Im*Math.exp(-q/tau)}function vl(q){return(cl?1:-1)*v.V*Math.exp(-q/tau)}function px(q){return x0+q/T6*pw}function yy(r){return zy-r*ph/2}
+L(g,x0,y0,x0,y0+ph,c.mu,2);L(g,x0,zy,x0+pw,zy,c.mu,2);for(k=1;k<=6;k++){L(g,px(k*tau),zy-4,px(k*tau),zy+4,c.mu,1);T(g,k+'τ',px(k*tau),y0+ph+16,c.mu,12,'center')}
+[[BL,function(q){return ii(q)/Im}],[OR,function(q){return vl(q)/v.V}]].forEach(function(s){g.strokeStyle=s[0];g.lineWidth=3;g.beginPath();for(x=0;x<=pw;x+=3){ci=yy(s[1](x/pw*T6));x?g.lineTo(x0+x,ci):g.moveTo(x0,ci)}g.stroke();dot(g,[px(u.t),yy(s[1](u.t))],6,s[0])});
+T(g,'i (corriente)',x0+8,y0+12,BL,12);T(g,'vL (tensión en la bobina)',x0+100,y0+12,OR,12);
+return'τ = L / R = <b>'+(tau<1?F(tau*1000)+' ms':F(tau)+' s')+'</b> · I máx = V / R = '+F(Im)+' A · Ahora i = <b>'+F(ii(u.t))+' A</b>, vL = '+F(vl(u.t))+' V · Energía en la bobina: ½·L·i² = '+F(.5*v.Lh*ii(u.t)*ii(u.t))+' J · Autoinducción: ε = −L·Δi/Δt (ley de Lenz).'}},
+{id:'parw',m:'ele',t:'Fuerza entre dos conductores paralelos',d:'Cada conductor crea un campo magnético que actúa sobre el otro. Si las corrientes van en el mismo sentido se atraen; si van en sentidos opuestos se repelen.',r:.55,
+k:[['I1','Intensidad I1 (A)',1,50,20,1],['I2','Intensidad I2 (A)',1,50,20,1],['d','Distancia d (cm)',2,30,10,1],['dir','Sentido de las corrientes',['Mismo sentido','Sentidos opuestos'],0]],
+tip:'Mismo sentido → atracción; sentidos opuestos → repulsión. Esta fuerza se usó históricamente para definir el amperio: 2·10⁻⁷ N por metro entre dos conductores con 1 A separados 1 m. Es también la razón por la que los cables de un cortocircuito se mueven con violencia.',
+f:function(g,W,H,v,t,c){var cx=W/2,cy=H/2,dp=Math.min(W*.5,40+v.d*9),x1=cx-dp/2,x2=cx+dp/2,Fl=2e-7*v.I1*v.I2/(v.d/100),same=v.dir==0,len=Math.min(90,15+Math.sqrt(Fl*1e4)*4.5),sg=same?1:-1;
+[[x1,true],[x2,same]].forEach(function(w){[34,58,82].forEach(function(r){var k,a;g.strokeStyle=c.bd;g.lineWidth=1.5;g.beginPath();g.arc(w[0],cy,r,0,6.2832);g.stroke();for(k=0;k<4;k++){a=k*1.5708+.4;arr(g,w[0]+r*Math.cos(a),cy+r*Math.sin(a),w[1]?a-1.5708:a+1.5708,6,'#38BDF8')}});dot(g,[w[0],cy],12,w[1]?RD:BL);pt(g,w[0],cy,w[1],'#fff')});
+L(g,x1+sg*14,cy+60,x1+sg*(14+len),cy+60,OR,5);arr(g,x1+sg*(14+len),cy+60,sg>0?0:Math.PI,11,OR);L(g,x2-sg*14,cy+60,x2-sg*(14+len),cy+60,OR,5);arr(g,x2-sg*(14+len),cy+60,sg>0?Math.PI:0,11,OR);
+T(g,'I1',x1,cy-96,c.tx,13,'center');T(g,'I2',x2,cy-96,c.tx,13,'center');T(g,'F',cx,cy+54,OR,13,'center');
+return'F / L = μ₀ · I1 · I2 / (2π · d) = <b>'+F(Fl*1000)+' mN/m</b> · '+(same?'Mismo sentido: los conductores se <b>atraen</b>.':'Sentidos opuestos: los conductores se <b>repelen</b>.')+' Las líneas azules son el campo de cada conductor (⊙ sale de la pantalla, ⊗ entra).'}}
+);
+var MO=['base','ele','elx'];SIMS.sort(function(a,b){return MO.indexOf(a.m)-MO.indexOf(b.m)});
+var cur=null,v={},u={},cv=null,lt=0,dpr=window.devicePixelRatio||1,PA=false,FT=0,ICON={color:'🎨',ohm:'⚡',serpar:'🔗',ca:'〰️',rlc:'📻',fp:'📐',tri:'🔱',trafo:'🔁',gates:'🧩',gatecat:'📖',karn:'🗺️',mux:'🎛️',encdec:'🔢',ondas:'🌊',cargas:'➕',iman:'🧲',rc:'⏱️',bin:'💾',campos:'🌐',faraday:'🔔',laplace:'➡️',solen:'🌀',alter:'⚙️',fouc:'🔥',rl:'🔌',parw:'↔️'};
+function mkNav(){var h='<h1>⚡ Laboratorio</h1>',mh='';Object.keys(MOD).forEach(function(m){h+='<h2 style="--c:'+MOD[m][1]+'">'+MOD[m][0]+'</h2>';mh+='<div class="gh" style="--c:'+MOD[m][1]+'">'+MOD[m][0]+'</div><div class="cards">';
+SIMS.forEach(function(s){if(s.m!=m)return;h+='<a href="#'+s.id+'" id="n_'+s.id+'" style="--c:'+MOD[m][1]+'">'+(ICON[s.id]||'')+' '+s.t+'<i class="m m_'+s.id+'"></i></a>';mh+='<a class="card" href="#'+s.id+'" style="--c:'+MOD[m][1]+'"><b>'+(ICON[s.id]||'')+' '+s.t+'<i class="m m_'+s.id+'"></i></b><span>'+s.d.split('. ')[0]+'.</span></a>'});mh+='</div>'});
+$('nav').innerHTML=h;$('home').innerHTML='<h2 class="t">Laboratorio de electricidad y electrónica</h2><p class="lead">Simuladores para ver y tocar cada concepto. Mueve los controles, observa qué cambia y lee el resultado. El 3D solo aparece donde ayuda de verdad.</p><input id="q" type="search" placeholder="Buscar simulador…" aria-label="Buscar simulador"><div id="hc">'+cont()+'</div><div id="gl">'+mh+'</div>'}
+function build(){var h='';cur.k.forEach(function(k){var id='k_'+k[0];if(Array.isArray(k[2])){h+='<label>'+k[1]+'<select id="'+id+'">'+k[2].map(function(o,i){return'<option value="'+i+'">'+o+'</option>'}).join('')+'</select></label>';v[k[0]]=k[3]||0}
+else if(typeof k[2]=='boolean'){h+='<label class="cb"><input type="checkbox" id="'+id+'"'+(k[2]?' checked':'')+'> '+k[1]+'</label>';v[k[0]]=k[2]}
+else{h+='<label>'+k[1]+': <b id="'+id+'v">'+k[4]+'</b><input type="range" id="'+id+'" min="'+k[2]+'" max="'+k[3]+'" step="'+k[5]+'" value="'+k[4]+'"></label>';v[k[0]]=k[4]}});
+$('ctl').innerHTML=h;cur.k.forEach(function(k){var el=$('k_'+k[0]);if(Array.isArray(k[2]))el.value=k[3]||0});var sa=ST.vals[cur.id]||{};cur.k.forEach(function(k){var q=sa[k[0]];if(q===undefined)return;var el=$('k_'+k[0]);v[k[0]]=q;if(el.type=='checkbox')el.checked=!!q;else{el.value=q;var b=$(el.id+'v');if(b)b.textContent=q}})}
+$('ctl').addEventListener('input',function(e){var el=e.target,key=el.id.slice(2);if(el.type=='checkbox')v[key]=el.checked;else{v[key]=+el.value;var b=$(el.id+'v');if(b)b.textContent=el.value}if(cur){(ST.vals[cur.id]=ST.vals[cur.id]||{})[key]=v[key];sv()}});
+function load3(cb){if(window.THREE)return cb();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';s.onload=cb;s.onerror=function(){$('out').textContent='No se pudo cargar el motor 3D. Revisa la conexión.'};document.head.appendChild(s)}
+function open(id){var i=SIMS.findIndex(function(s){return s.id==id});if(i<0){cur=null;$('app').classList.add('home');$('hc').innerHTML=cont();$('home').hidden=false;$('sim').hidden=true;document.querySelectorAll('nav a').forEach(function(a){a.classList.remove('on')});return}
+if(u.R)u.R.dispose();u={};v={};cur=SIMS[i];var s=cur,mc=MOD[s.m][1];$('home').hidden=true;$('sim').hidden=false;$('app').classList.remove('home');document.documentElement.style.setProperty('--mc',mc);ST.last=id;sv();mark();PA=false;$('bps').textContent='⏸ Pausar';$('jump').value=id;$('bfav').textContent=ST.fav[id]?'★ Favorito':'☆ Favorito';
+document.querySelectorAll('nav a').forEach(function(a){a.classList.toggle('on',a.id=='n_'+id)});
+$('st').textContent=(ICON[id]||'')+' '+s.t;$('sd').textContent=s.d;$('tip').textContent='💡 '+s.tip;$('out').innerHTML='';
+var p=SIMS[(i+SIMS.length-1)%SIMS.length],n=SIMS[(i+1)%SIMS.length];$('pv').href='#'+p.id;$('pv').textContent='← '+p.t;$('nx').href='#'+n.id;$('nx').textContent=n.t+' →';
+$('cvw').innerHTML='<canvas id="cv"></canvas>';cv=$('cv');if(s.drag)cv.style.touchAction='none';function ev(f){return function(e){if(!cur||cur!==s||!cur[f])return;var r=cv.getBoundingClientRect();cur[f](e.clientX-r.left,e.clientY-r.top,r.width,r.height,v,u)}}cv.onpointerdown=function(e){if(s.drag)cv.setPointerCapture(e.pointerId);ev('pd')(e)};cv.onpointermove=ev('pm');cv.onpointerup=ev('pu');build();window.scrollTo(0,0);
+if(s.g3){$('out').textContent='Cargando 3D…';load3(function(){if(cur!==s)return;var r=s.g3(window.THREE,cv);u.R=r.R;u.up=r.up})}}
+function route(){open(location.hash.slice(1))}
+window.addEventListener('hashchange',route);
+function loop(now){requestAnimationFrame(loop);if(!cur||!cv)return;var t=now/1000,dt=Math.min(.05,t-(lt||t)),W=cv.clientWidth,H,g,html,c;lt=t;if(PA){t=FT;dt=0}else FT=t;if(!W)return;
+H=cur.hf?cur.hf(W):Math.max(300,Math.round(W*(cur.r||.5)));if(cv.style.height!=H+'px')cv.style.height=H+'px';
+if(cur.g3){if(u.up){html=u.up(t,v,W,H);if(html!==u.h){$('out').innerHTML=html;u.h=html}}return}
+if(cv.width!=Math.round(W*dpr)||cv.height!=Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+g=cv.getContext('2d');g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);c={tx:css('--tx'),mu:css('--mu'),bd:css('--bd'),bg:css('--panel')};
+html=cur.f(g,W,H,v,t,c,u,dt);if(html!==u.h){$('out').innerHTML=html;u.h=html}}
+mkNav();$('bfav').onclick=function(){if(!cur)return;ST.fav[cur.id]=!ST.fav[cur.id];sv();mark();this.textContent=ST.fav[cur.id]?'★ Favorito':'☆ Favorito'};$('brs').onclick=function(){if(!cur)return;delete ST.vals[cur.id];sv();build();u.h=null};function nrm(s){return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+$('q').oninput=function(){var s=nrm(this.value);document.querySelectorAll('#gl .cards').forEach(function(w){var any=false;w.querySelectorAll('.card').forEach(function(a){var ok=nrm(a.textContent).indexOf(s)>=0;a.style.display=ok?'':'none';if(ok)any=true});w.hidden=!any;w.previousElementSibling.hidden=!any})};
+$('bps').onclick=function(){PA=!PA;this.textContent=PA?'▶ Reanudar':'⏸ Pausar'};
+$('jump').innerHTML=SIMS.map(function(s){return'<option value="'+s.id+'">'+(ICON[s.id]||'')+' '+s.t+'</option>'}).join('');$('jump').onchange=function(){location.hash=this.value};
+mark();route();requestAnimationFrame(loop);
+})();
+</script>
+</body></html>
